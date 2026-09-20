@@ -209,6 +209,41 @@ def paneitz4(geom, mv_f):
     
     return d4phi
 
+def dilatationCurrent(geom, mv_phi):
+    """Calculates the dilatation current, defined via  \\nabla^\\mu J_\\mu = pan4 \\phi.
+    """
+
+    # extract quantities from mv vacuum structs
+    dphi    = mv_phi["df"]          #\nabla_a \phi
+    ddphi   = mv_phi["ddf"]         #\nabla_b\nabla_a \phi
+    dddphi  = mv_phi["dddf"]        #\nabla_c\nabla_b\nabla_a \phi
+    boxphi  = mv_phi["boxf"]        #\square \phi
+    dboxphi = mv_phi["dboxf"]       #\nabla_a box\phi
+    phi_str = mv_phi["f"]._latex_name
+
+    # extract quantities from geometry
+    g = geom["g"]
+    nabla = geom["nabla"]           #\nabla_a
+    ricc  = geom["Ric"]             #R^{ab}
+    rics  = geom["R"]               #R
+    g_str = g._latex_name
+
+    # J1 term
+    j1 = dboxphi
+
+    # j2 term
+    j2 = 2*ricc["^kl"]*dphi["_l"]
+    j2 = j2.down(g)
+
+    # J3 term
+    j3 = -2/3*rics*dphi
+
+    # Result
+    j_dil = j1 + j2 + j3
+    j_dil.set_name(latex_name=r"J^\mathrm{Dil.}["+phi_str+"]")
+
+    return j_dil
+
 def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "full"):
     """Calculates all the A-terms of the Mottola-Vaulin vacuum stress-energy tensor
     """
