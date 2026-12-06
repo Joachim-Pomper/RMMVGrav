@@ -1,248 +1,12 @@
-#!/usr/bin/env sage -python
+"""The A-, B- and C-tensors entering the Mottola-Vaulin vacuum stress-energy tensor.
 
-class DiscreteProgressBar():
+Reference: E. Mottola, R. Vaulin, Phys. Rev. D 74, 064004 (2006).
+"""
 
-    def __init__(self, total_steps, text="Progress: "):
+from sage.all import Integer
 
-        #stats
-        self.total_steps = total_steps
-        self.current_step    = 0
-        self.percent = 0
+from .progress import DiscreteProgressBar
 
-        #visuals
-        self.bar = None
-        self.text = text
-
-        self.update()
-
-    def display(self):
-
-        print(f"\r{self.bar}{self.percent}%", end="", flush=True)
-
-        return
-        
-    def update(self):
-
-        idx = self.current_step
-        self.percent = round((idx / self.total_steps)*100.)
-        self.bar =  self.text+"["+"#" * idx + "-" * (self.total_steps - idx)+"] "
-
-        self.display()
-
-        return
-        
-    def progress(self):
-
-        self.current_step += 1
-        self.update()
-
-        return
-
-def calculateGeometricStruct(g, verbose=True):
-    """Calculate all tensors derived from the metric required for the describing GR
-
-    Calculates from the metric:
-        1) The affine connection 
-        2) Ricci-Tensor
-        3) Ricci-Scalar
-        3) Weyl-tensor
-    """
-
-    #init a progress bar
-    if verbose==True:
-        prog_bar = DiscreteProgressBar(5, "Calculating terms :")
-
-    #perform calculations
-    geom = {}
-    geom["g"] = g.copy()
-    geom["g"].set_name(latex_name=g._latex_name) 
-    if verbose==True:
-        prog_bar.progress()
-
-    geom["nabla"] = g.connection()                   #∇
-    if verbose==True:
-        prog_bar.progress()
-    
-    geom["Ric"] = g.ricci().up(g)                    #R^{ab}
-    geom["Ric"].set_name(latex_name=r" Ric["+g._latex_name+r"]^2_0")
-    if verbose==True:
-        prog_bar.progress()
-
-    geom["R"] = g.ricci_scalar()
-    geom["R"].set_name(latex_name=r" R["+g._latex_name+r"]")          #R
-    if verbose==True:
-        prog_bar.progress()
-
-    geom["C"] = g.weyl().up(g)                       #C^{abcd}
-    geom["C"].set_name(latex_name= r"C["+g._latex_name+r"]^4_0")
-    if verbose==True:
-        prog_bar.progress()
-
-    return geom
-
-def calculateInvariants(geom, verbose=True):
-
-    if verbose==True:
-        prog_bar = DiscreteProgressBar(6, "Calculating terms :")
-
-    cinva = {}
-
-    g = geom["g"]
-    nabla = geom["nabla"]
-    riem = g.riemann()
-    riemu = riem.up(g)
-    riemd = riem.down(g)
-    riem2 = riemu["^ijkl"]*riemd["_ijkl"]
-    if verbose==True:
-        prog_bar.progress()
-
-    riccu = geom["Ric"]
-    riccd = riccu.down(g)
-    ricc2 = riccu["^ij"]*riccd["_ij"]
-    if verbose==True:
-        prog_bar.progress()
-
-    rics = geom["R"]
-    drics = nabla(rics)
-    ddrics = nabla(drics)
-    boxrics = ddrics.up(g,0)["^k_k"]
-    if verbose==True:
-        prog_bar.progress()
-
-    cinva["CC"] = riem2 - 2*ricc2 + rics^2/3
-    cinva["CC"].set_name(latex_name=r"C^2["+g._latex_name+r"]")
-    if verbose==True:
-        prog_bar.progress()
-
-    cinva["GB"] = riem2 - 4*ricc2 + rics^2
-    cinva["GB"].set_name(latex_name=r"E["+g._latex_name+r"]")
-    if verbose==True:
-        prog_bar.progress()
-
-    cinva["boxR"] = (2*boxrics)*1/2                      # The 2*1/2 multiplication is to make the object mutable. 
-    cinva["boxR"].set_name(latex_name=r"\Box R["+g._latex_name+r"]")      # object must be mutable in order for the name to be changeable
-    if verbose==True:
-        prog_bar.progress()
-
-    return cinva
-
-def calculateMVstruct(geom, scalar_field, verbose=True):
-    """Calculate derived quantities from the gr-vacuum structures and the conformalon field, defining the vacuum in the EFT of gravity.
-
-    Calculates the following quantities:
-        1) 1st covariant derivative of scalar field
-        2) 2nd covariant derivative of scalar field
-        3) 3rd covariant derivative of scalar field
-        4) d'alambertian of scalar field
-        5) 1st covariant derivative of d'alambertian of scalar field
-        6) 2nd covariant derivative of d'alambertian of scalar field
-        7) double d'alambertian of scalar field
-    """
-
-    if verbose==True:
-        prog_bar = DiscreteProgressBar(7, "Calculating terms :")
-
-    mv = {}
-    mv["f"] = scalar_field.copy()                   
-    mv["f"].set_name(latex_name=scalar_field._latex_name)
-
-    mv["df"] = geom["nabla"](mv["f"])    
-    if verbose==True:
-        prog_bar.progress()
-
-    mv["ddf"] = geom["nabla"](mv["df"])        
-    if verbose==True:
-        prog_bar.progress()
-
-    mv["boxf"] = mv["ddf"].up(geom["g"], 0)['^k_k']  
-    mv["boxf"].set_name(latex_name=r"\square"+scalar_field._latex_name)
-    if verbose==True:
-        prog_bar.progress()
-
-    mv["dddf"] = geom["nabla"](mv["ddf"])  
-    if verbose==True:
-        prog_bar.progress() 
-
-    mv["dboxf"] = geom["nabla"](mv["boxf"])  
-    if verbose==True:
-        prog_bar.progress()   
-
-    mv["ddboxf"] = geom["nabla"](mv["dboxf"])
-    if verbose==True:
-        prog_bar.progress()
-
-    mv["boxboxf"] = mv["ddboxf"].up(geom["g"], 0)['^k_k']     
-    mv["boxboxf"].set_name(latex_name=r"\square^2"+scalar_field._latex_name)
-    if verbose==True:
-        prog_bar.progress()
-
-    return mv
-
-def paneitz4(geom, mv_f):
-    r"""Calculate paneitz4 operator of a scalar field
-    """
-
-    # extract required quantities
-    g = geom["g"]
-    nabla = geom["nabla"]
-    ricc = geom["Ric"]
-    rics = geom["R"]
-    
-    df = mv_f["df"]
-    ddf = mv_f["ddf"]
-
-    # term 1
-    term1 = mv_f["boxboxf"]
-    
-    # term 2
-    term2 = 2*ricc["^kj"]*ddf["_kj"]
-    
-    # term 3
-    term3 = -2/3*rics*mv_f["boxf"]
-
-    # term 4
-    term4 = nabla(rics).up(g)
-    term4 = term4["^k"]*df["_k"]/3
-
-    d4phi = term1+term2+term3+term4
-    d4phi.set_name(latex_name=R"\Delta^4 "+ mv_f["f"]._latex_name)
-    
-    return d4phi
-
-def dilatationCurrent(geom, mv_phi):
-    """Calculates the dilatation current, defined via  \\nabla^\\mu J_\\mu = pan4 \\phi.
-    """
-
-    # extract quantities from mv vacuum structs
-    dphi    = mv_phi["df"]          #\nabla_a \phi
-    ddphi   = mv_phi["ddf"]         #\nabla_b\nabla_a \phi
-    dddphi  = mv_phi["dddf"]        #\nabla_c\nabla_b\nabla_a \phi
-    boxphi  = mv_phi["boxf"]        #\square \phi
-    dboxphi = mv_phi["dboxf"]       #\nabla_a box\phi
-    phi_str = mv_phi["f"]._latex_name
-
-    # extract quantities from geometry
-    g = geom["g"]
-    nabla = geom["nabla"]           #\nabla_a
-    ricc  = geom["Ric"]             #R^{ab}
-    rics  = geom["R"]               #R
-    g_str = g._latex_name
-
-    # J1 term
-    j1 = dboxphi
-
-    # j2 term
-    j2 = 2*ricc["^kl"]*dphi["_l"]
-    j2 = j2.down(g)
-
-    # J3 term
-    j3 = -2/3*rics*dphi
-
-    # Result
-    j_dil = j1 + j2 + j3
-    j_dil.set_name(latex_name=r"J^\mathrm{Dil.}["+phi_str+"]")
-
-    return j_dil
 
 def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "full"):
     """Calculates all the A-terms of the Mottola-Vaulin vacuum stress-energy tensor
@@ -361,7 +125,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
     # A7 term
     if 7 in indices:
         term = dphi.up(g)
-        term = -4/3*term["^k"]*dddpsi["_kjl"]
+        term = -Integer(4)/3*term["^k"]*dddpsi["_kjl"]
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma "+phi_str+r"\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho"+psi_str+r"\right)"
@@ -372,7 +136,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
     # A8 term
     if 8 in indices:
         term = dpsi.up(g)
-        term = -4/3*term["^k"]*dddphi["_kjl"]
+        term = -Integer(4)/3*term["^k"]*dddphi["_kjl"]
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma "+psi_str+r"\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho"+phi_str+r"\right)"
@@ -383,7 +147,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
     # A9 term
     if 9 in indices:
         term = ricc.down(g)
-        term = 4/3*term*contdphidpsi
+        term = Integer(4)/3*term*contdphidpsi
 
         #set name
         name =  r"\frac{4}{3}R_{\mu\nu}[g^{\rho\sigma}\left(\nabla_\rho"+phi_str+r"\right)\left(\nabla_\sigma "+psi_str+r"\right)]"
@@ -418,7 +182,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
     #A12 term
     if 12 in indices:
         term = mixddphidpsi.symmetrize()
-        term = 4/3*rics*term    
+        term = Integer(4)/3*rics*term    
 
         #set name
 
@@ -442,7 +206,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
         term = dpsi.up(g)
         term = term["^k"]*dddphi["_kjl"]
         term = term.up(g,0)["^k_k"]
-        term = 1/3*g*term
+        term = Integer(1)/3*g*term
 
         #set name
         name =  r"\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho"+phi_str+r"\right)\left(\nabla_\sigma"+psi_str+r"\right)"
@@ -455,7 +219,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
         term = dphi.up(g)
         term = term["^k"]*dddpsi["_kjl"]
         term = term.up(g,0)["^k_k"]
-        term = 1/3*g*term
+        term = Integer(1)/3*g*term
 
         #set name
         name =  r"\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho"+psi_str+r"\right)\left(\nabla_\sigma"+phi_str+r"\right)"
@@ -476,7 +240,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
     #A17 term (proportional to g)
     if 17 in indices:
-        term = -2/3*g*rics*contdphidpsi
+        term = -Integer(2)/3*g*rics*contdphidpsi
 
         #set name
         name =  r"-\frac{2}{3} g_{\mu\nu} R \,g^{\rho\sigma}\left(\nabla_\rho "+phi_str+r"\right)\left(\nabla_\sigma "+psi_str+r"\right)"
@@ -487,7 +251,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
     #A18 term 
     if 18 in indices:
         term = ddphi.up(g)["^kl"]*ddpsi["_kl"]
-        term = 2/3*g*term
+        term = Integer(2)/3*g*term
 
         #set name
         name =  r"\frac{2}{3}g_{\mu\nu}g^{\alpha\beta}g^{\rho\sigma}\left(\nabla_\alpha\nabla_\rho"+phi_str+r"\right)\left(\nabla_\beta\nabla_\sigma"+psi_str+r"\right)"
@@ -497,7 +261,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
     #A19 term 
     if 19 in indices:
-        term = -4/3*ddphi.up(g,0)["^k_l"]*ddpsi["_kj"]
+        term = -Integer(4)/3*ddphi.up(g,0)["^k_l"]*ddpsi["_kj"]
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\mu\nabla_\rho"+phi_str+r"\right)\left(\nabla_\nu\nabla_\sigma"+psi_str+r"\right)"
@@ -507,7 +271,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #A18 term 
     if 20 in indices:
-        term = -4/3*ddpsi["_kj"]*ddphi.up(g,0)["^k_l"]
+        term = -Integer(4)/3*ddpsi["_kj"]*ddphi.up(g,0)["^k_l"]
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\nu\nabla_\rho"+phi_str+r"\right)\left(\nabla_\mu\nabla_\sigma"+psi_str+r"\right)"
@@ -584,7 +348,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
     #B1 term
     if 1 in indices:
-        term = -2/3*ddboxphi
+        term = -Integer(2)/3*ddboxphi
 
         #set_name
         name = r"-\frac{2}{3} \nabla_\mu\nabla_\nu \square "+phi_str
@@ -618,7 +382,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
     #B4 term
     if 4 in indices:
-        term = 8/3*ricc.down(g)*boxphi
+        term = Integer(8)/3*ricc.down(g)*boxphi
 
         #set name
         name = r"\frac{8}{3} R_{\mu\nu}\square"+phi_str
@@ -628,7 +392,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
     #B5 term
     if 5 in indices:
-        term = 4/3*rics*ddphi
+        term = Integer(4)/3*rics*ddphi
 
         #set name
         name = r"\frac{4}{3} R \nabla_\mu\nabla_\nu"+phi_str
@@ -639,7 +403,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
     #B6 term
     if 6 in indices:
         term = drics*dphi
-        term = -2/3*term.symmetrize()
+        term = -Integer(2)/3*term.symmetrize()
 
         #set name 
         name = r"-\frac{2}{3} \left(\nabla_{(\mu} R\right)\left( \nabla_{\nu)}"+phi_str+r"\right)"
@@ -649,7 +413,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
     #B7 term
     if 7 in indices:
-        term = 2/3*g*boxboxphi
+        term = Integer(2)/3*g*boxboxphi
 
         #set name 
         name = r"\frac{2}{3} g_{\mu\nu}\square^2 "+phi_str
@@ -670,7 +434,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
     #B9 term
     if 9 in indices:
-        term = -4/3*g*rics*boxphi
+        term = -Integer(4)/3*g*rics*boxphi
 
         #set name 
         name = r"-\frac{4}{3} g_{\mu\nu}R\square"+phi_str
@@ -682,7 +446,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
     if 10 in indices:
         term = drics.up(g)
         term = term["^k"]*dphi["_k"]
-        term = 1/3*g*term
+        term = Integer(1)/3*g*term
 
         #set name 
         name = r"\frac{1}{3}g_{\mu\nu}\, g^{\rho\sigma}\left(\nabla_\rho R\right)\nabla_\sigma"+phi_str
@@ -730,7 +494,7 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
     g_str = g._latex_name
     
     #calcualte geometric quantities
-    schout = 1/2*(ricc.down(g)-1/6*g*rics)       #S_{ab} = S_{ba}
+    schout = Integer(1)/2*(ricc.down(g)-Integer(1)/6*g*rics)       #S_{ab} = S_{ba}
     dschout = nabla(schout)                      #S_{ab;c} = \nabla_c S_{ab}
     ddschout = nabla(dschout)                    #S_{ab;cd} = \nabla_d \nabla_c S_{ab}
     boxschout = ddschout.up(g,3)["_ijk^k"]       #\Box S_{ab}

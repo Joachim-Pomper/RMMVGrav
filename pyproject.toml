@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rmv-gravity"
+version = "0.1.0"
+description = "SageMath tools for the Mottola-Vaulin effective action of the conformal anomaly"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Joachim Pomper" }]
+# SageMath itself is a prerequisite: install this package into the Python of an
+# existing Sage installation (e.g. a conda env with `sage`). It is not listed as a
+# dependency because pip cannot install the monolithic SageMath distribution.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long symbolic computations (deselect with -m 'not slow')"]

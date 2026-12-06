@@ -4,6 +4,9 @@ in a Schwarzschild background, as a function of a radial coordinate r and a radi
 scale r_s.
 """
 
+from sage.all import log, polylog
+
+
 def big_f_aux(r, r_s):
 
     return (

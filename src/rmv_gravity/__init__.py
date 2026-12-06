@@ -1,0 +1,32 @@
+"""rmv_gravity: SageMath tools for the Mottola-Vaulin effective action of the
+conformal anomaly (semi-classical gravity).
+
+Typical use inside a Sage session or notebook::
+
+    from rmv_gravity import *
+
+    geom   = calculateGeometricStruct(g)
+    cinva  = calculateInvariants(geom)
+    mv_phi = calculateMVstruct(geom, phi)
+    A      = calcAtensor(geom, mv_phi, mv_phi)
+"""
+
+__version__ = "0.1.0"
+
+from .progress import DiscreteProgressBar
+from .geometry import calculateGeometricStruct, calculateInvariants
+from .vacuum import calculateMVstruct, paneitz4, dilatationCurrent
+from .stress_tensors import (
+    calcATerms, calcAtensor,
+    calcBTerms, calcBtensor,
+    calcCTerms, calcCtensor,
+)
+
+__all__ = [
+    "DiscreteProgressBar",
+    "calculateGeometricStruct", "calculateInvariants",
+    "calculateMVstruct", "paneitz4", "dilatationCurrent",
+    "calcATerms", "calcAtensor",
+    "calcBTerms", "calcBtensor",
+    "calcCTerms", "calcCtensor",
+]

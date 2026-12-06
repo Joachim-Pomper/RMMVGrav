@@ -1,3 +1,9 @@
+"""Stress-energy tensors of the conformal anomaly on conformally flat spacetimes,
+obtained by varying the Gauss-Bonnet and R^2 integrals."""
+
+from sage.all import Integer
+
+
 def aiset_cf_gb(geom, verbose=True):
     """ Stress-energy tensor, from varying the gb integral"""
 
@@ -6,8 +12,8 @@ def aiset_cf_gb(geom, verbose=True):
     ric_u  = geom["Ric"].up(g)
     ric_2  = ric_d["_kl"]*ric_u["^kl"]
     result = 2*ric_d.contract(1, ric_d.up(g,0), 0)          # 2 R_{ak} R^{k}_{b}
-    result = result - 4/3 * geom["R"]*ric_d
-    result = result + g*(1/2 * geom["R"] * geom["R"] - ric_2)
+    result = result - Integer(4)/3 * geom["R"]*ric_d
+    result = result + g*(Integer(1)/2 * geom["R"] * geom["R"] - ric_2)
 
     return result
 

@@ -1,2 +1,7 @@
 **/.ipynb_checkpoints/*
 **/__pycache__/*
+*.sage.py
+*.egg-info/
+build/
+dist/
+.pytest_cache/
