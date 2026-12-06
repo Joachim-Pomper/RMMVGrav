@@ -1,11 +1,55 @@
-"""Stress-energy tensors of the conformal anomaly on conformally flat spacetimes,
-obtained by varying the Gauss-Bonnet and R^2 integrals."""
+r"""
+Local curvature tensors that give the anomaly-induced stress-energy tensor
+("aiset") on conformally flat spacetimes.
+
+On a conformally flat spacetime (`C_{\mu\nu\rho\sigma} = 0`) the anomaly-induced
+stress-energy tensor of the state conformal to the Minkowski vacuum is local in the
+curvature. It is a combination of the two tensors below, which come from varying the
+Gauss-Bonnet integral and the `\int R^2` integral. Their traces,
+`E` and `12\,\Box R` respectively, are checked in the examples.
+
+EXAMPLES:
+
+Spatially flat FLRW in conformal time is conformally flat::
+
+    sage: from rmvgrav import calculateGeometricStruct, calculateInvariants
+    sage: from rmvgrav.exact_solutions import aiset_cf_gb, aiset_cf_r2
+    sage: M = Manifold(4, 'M', structure='Lorentzian')
+    sage: X.<t,x,y,z> = M.chart()
+    sage: a = function('a')
+    sage: g = M.metric('g')
+    sage: g[0,0], g[1,1], g[2,2], g[3,3] = -a(t)^2, a(t)^2, a(t)^2, a(t)^2
+    sage: geom = calculateGeometricStruct(g, verbose=False)
+    sage: cinva = calculateInvariants(geom, verbose=False)
+    sage: aiset_cf_gb(geom).up(g, 0).trace() == cinva['GB']
+    True
+    sage: aiset_cf_r2(geom, cinva).up(g, 0).trace() == 12*cinva['boxR']
+    True
+"""
 
 from sage.all import Integer
 
 
 def aiset_cf_gb(geom, verbose=True):
-    """ Stress-energy tensor, from varying the gb integral"""
+    r"""
+    Tensor obtained from varying the Gauss-Bonnet integral, valid when the Weyl tensor
+    vanishes:
+
+    .. MATH::
+
+        2R_{\mu\kappa}R^{\kappa}_{\;\nu} - \tfrac{4}{3}R\,R_{\mu\nu}
+        + g_{\mu\nu}\left(\tfrac{1}{2}R^2 - R_{\alpha\beta}R^{\alpha\beta}\right).
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``verbose`` -- unused
+
+    OUTPUT:
+
+    A rank-2 covariant tensor field.
+    """
 
     g      = geom["g"]
     ric_d  = geom["Ric"].down(g)
@@ -18,7 +62,26 @@ def aiset_cf_gb(geom, verbose=True):
     return result
 
 def aiset_cf_r2(geom, cinva, verbose=True):
-    """ Stress-energy tensor, from varying the rs_integral integral"""
+    r"""
+    Tensor obtained from varying the `\int R^2` integral:
+
+    .. MATH::
+
+        4\left(R\,R_{\mu\nu} - \nabla_\mu\nabla_\nu R\right)
+        - g_{\mu\nu}\left(R^2 - 4\,\Box R\right).
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``cinva`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateInvariants` (for `\Box R`)
+    - ``verbose`` -- unused
+
+    OUTPUT:
+
+    A rank-2 covariant tensor field.
+    """
 
     g      = geom["g"]
     result = geom["R"]*geom["Ric"].down(g) - geom["nabla"](geom["nabla"](geom["R"]))

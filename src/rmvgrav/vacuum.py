@@ -3,20 +3,59 @@ and the dilatation current."""
 
 from sage.all import Integer
 
+from ._naming import named
 from .progress import DiscreteProgressBar
 
 
 def calculateMVstruct(geom, scalar_field, verbose=True):
-    """Calculate derived quantities from the gr-vacuum structures and the conformalon field, defining the vacuum in the EFT of gravity.
+    r"""
+    Precompute all covariant derivatives of an auxiliary scalar field (`\varphi` or
+    `\psi`) that the A-, B- and C-tensors and the Paneitz operator need.
 
-    Calculates the following quantities:
-        1) 1st covariant derivative of scalar field
-        2) 2nd covariant derivative of scalar field
-        3) 3rd covariant derivative of scalar field
-        4) d'alambertian of scalar field
-        5) 1st covariant derivative of d'alambertian of scalar field
-        6) 2nd covariant derivative of d'alambertian of scalar field
-        7) double d'alambertian of scalar field
+    The name refers to Mottola-Vaulin (MV); the returned dictionary is called
+    ``mv_phi`` or ``mv_psi`` throughout the package.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``scalar_field`` -- a scalar field on the same manifold
+      (``M.scalar_field(...)``); its ``latex_name`` is used to name derived objects
+    - ``verbose`` -- boolean (default: ``True``); print a progress bar
+
+    OUTPUT:
+
+    A dictionary with the keys below. All tensors have their indices **down**.
+    SageMath appends the derivative index *last*, so for example
+    ``mv["dddf"][a,b,c]`` is `\nabla_c\nabla_b\nabla_a f`.
+
+    - ``"f"`` -- a copy of the field `f`
+    - ``"df"`` -- `\nabla_a f`
+    - ``"ddf"`` -- `\nabla_b\nabla_a f`
+    - ``"dddf"`` -- `\nabla_c\nabla_b\nabla_a f`
+    - ``"boxf"`` -- `\Box f = g^{ab}\nabla_a\nabla_b f`
+    - ``"dboxf"`` -- `\nabla_a \Box f`
+    - ``"ddboxf"`` -- `\nabla_b\nabla_a \Box f`
+    - ``"boxboxf"`` -- `\Box^2 f`
+
+    EXAMPLES:
+
+    In Minkowski space `\Box` is the flat wave operator::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,x,y,z> = M.chart()
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1], g[2,2], g[3,3] = -1, 1, 1, 1
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(t, x), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: sorted(mv_phi)
+        ['boxboxf', 'boxf', 'dboxf', 'ddboxf', 'dddf', 'ddf', 'df', 'f']
+        sage: mv_phi['boxf'].expr()
+        -diff(u(t, x), t, t) + diff(u(t, x), x, x)
+        sage: mv_phi['dddf'].tensor_type()
+        (0, 3)
     """
 
     if verbose==True:
@@ -24,7 +63,7 @@ def calculateMVstruct(geom, scalar_field, verbose=True):
 
     mv = {}
     mv["f"] = scalar_field.copy()                   
-    mv["f"].set_name(latex_name=scalar_field._latex_name)
+    mv["f"] = named(mv["f"], scalar_field._latex_name)
 
     mv["df"] = geom["nabla"](mv["f"])    
     if verbose==True:
@@ -35,7 +74,7 @@ def calculateMVstruct(geom, scalar_field, verbose=True):
         prog_bar.progress()
 
     mv["boxf"] = mv["ddf"].up(geom["g"], 0)['^k_k']  
-    mv["boxf"].set_name(latex_name=r"\square"+scalar_field._latex_name)
+    mv["boxf"] = named(mv["boxf"], r"\square"+scalar_field._latex_name)
     if verbose==True:
         prog_bar.progress()
 
@@ -52,14 +91,52 @@ def calculateMVstruct(geom, scalar_field, verbose=True):
         prog_bar.progress()
 
     mv["boxboxf"] = mv["ddboxf"].up(geom["g"], 0)['^k_k']     
-    mv["boxboxf"].set_name(latex_name=r"\square^2"+scalar_field._latex_name)
+    mv["boxboxf"] = named(mv["boxboxf"], r"\square^2"+scalar_field._latex_name)
     if verbose==True:
         prog_bar.progress()
 
     return mv
 
 def paneitz4(geom, mv_f):
-    r"""Calculate paneitz4 operator of a scalar field
+    r"""
+    Apply the fourth-order conformally invariant (Paneitz / Riegert) operator to a
+    scalar field:
+
+    .. MATH::
+
+        \Delta^4 f = \Box^2 f + 2 R^{\mu\nu}\nabla_\mu\nabla_\nu f
+        - \tfrac{2}{3} R\,\Box f + \tfrac{1}{3}(\nabla^\mu R)\nabla_\mu f .
+
+    The auxiliary fields obey `\Delta^4\varphi = \tfrac{1}{2}(E - \tfrac{2}{3}\Box R)` and
+    `\Delta^4\psi = \tfrac{1}{2}C^2` (without additional matter terms).
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_f`` -- dictionary returned by :func:`calculateMVstruct` for the field `f`
+
+    OUTPUT:
+
+    The scalar field `\Delta^4 f`.
+
+    EXAMPLES:
+
+    The constant and `\log(1 - 2m/r)` are static solutions of the homogeneous equation
+    on Schwarzschild::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, paneitz4
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(log(1 - 2*m/r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: paneitz4(geom, mv_phi).expr().simplify_full()
+        0
     """
 
     # extract required quantities
@@ -85,12 +162,50 @@ def paneitz4(geom, mv_f):
     term4 = term4["^k"]*df["_k"]/3
 
     d4phi = term1+term2+term3+term4
-    d4phi.set_name(latex_name=R"\Delta^4 "+ mv_f["f"]._latex_name)
+    d4phi = named(d4phi, R"\Delta^4 "+ mv_f["f"]._latex_name)
     
     return d4phi
 
 def dilatationCurrent(geom, mv_phi):
-    """Calculates the dilatation current, defined via  \\nabla^\\mu J_\\mu = pan4 \\phi.
+    r"""
+    Compute the dilatation current `J_\mu[\varphi]`, whose divergence is the
+    Paneitz operator, `\nabla^\mu J_\mu = \Delta^4\varphi`:
+
+    .. MATH::
+
+        J_\mu = \nabla_\mu\Box\varphi + 2 R_\mu^{\;\nu}\nabla_\nu\varphi
+        - \tfrac{2}{3} R\,\nabla_\mu\varphi .
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`calculateMVstruct`
+
+    OUTPUT:
+
+    The 1-form `J_\mu` (index down).
+
+    EXAMPLES:
+
+    Check `\nabla^\mu J_\mu = \Delta^4\varphi` for a static field on Schwarzschild::
+
+        sage: from rmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        ....:                          paneitz4, dilatationCurrent)
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: J = dilatationCurrent(geom, mv_phi)
+        sage: J.tensor_type()
+        (0, 1)
+        sage: geom['nabla'](J.up(g)).trace() == paneitz4(geom, mv_phi)
+        True
     """
 
     # extract quantities from mv vacuum structs
@@ -120,6 +235,6 @@ def dilatationCurrent(geom, mv_phi):
 
     # Result
     j_dil = j1 + j2 + j3
-    j_dil.set_name(latex_name=r"J^\mathrm{Dil.}["+phi_str+"]")
+    j_dil = named(j_dil, r"J^\mathrm{Dil.}["+phi_str+"]")
 
     return j_dil

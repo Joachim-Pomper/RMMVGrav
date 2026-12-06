@@ -5,14 +5,60 @@ Reference: E. Mottola, R. Vaulin, Phys. Rev. D 74, 064004 (2006).
 
 from sage.all import Integer
 
+from ._naming import named
 from .progress import DiscreteProgressBar
 
 
-def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "full"):
-    """Calculates all the A-terms of the Mottola-Vaulin vacuum stress-energy tensor
+def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "full", verbose=True):
+    r"""
+    Compute the individual terms `A^{(i)}_{\mu\nu}[g;\varphi,\psi]`, `i = 1,\dots,20`,
+    of the A-tensor.
+
+    The terms are those of Mottola & Vaulin, Phys. Rev. D 74, 064004 (2006), Sec. III,
+    rewritten with the product rule into 20 terms that are cheaper to evaluate. The
+    explicit list is given in the documentation notebook and on the
+    "Implementation" page of the documentation.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi``, ``mv_psi`` -- dictionaries returned by
+      :func:`~rmvgrav.vacuum.calculateMVstruct` for the two fields
+
+    - ``indices`` -- list of integers (default: all terms); compute only these terms
+    - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
+      of each term is its explicit formula, otherwise a short label such as
+      `A^{(3)}[g, \varphi]`
+    - ``verbose`` -- boolean (default: ``True``); print a progress bar
+
+    OUTPUT:
+
+    A dictionary ``{"A1": ..., "A20": ...}`` (only the requested keys) of rank-2
+    covariant tensor fields.
+
+    EXAMPLES::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcATerms
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: psi = M.scalar_field(function('w')(r), name='psi', latex_name=r'\psi')
+        sage: mv_psi = calculateMVstruct(geom, psi, verbose=False)
+        sage: terms = calcATerms(geom, mv_phi, mv_psi, indices=[3, 13], verbose=False)
+        sage: sorted(terms)
+        ['A13', 'A3']
+        sage: latex(terms['A3'])
+        2(\square \varphi)(\nabla_\mu\nabla_\nu\psi)
     """
     #init a progress bar
-    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :")
+    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :", enabled=verbose)
 
     # extract quantities from geometry
     g = geom["g"]
@@ -50,11 +96,12 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
         if nameplates == "full":
             disp_str = r"A%s:"%(id)
         else:
-            name = r"\A^{(%s)}"%(id)+arg_str
+            name = r"A^{(%s)}"%(id)+arg_str
 
-        term.set_name(latex_name=name)
+        term = named(term, name)
 
         prog_bar.progress()
+        return term
 
     # A1 term
     if 1 in indices:
@@ -64,7 +111,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set_name
         name = r"-2\left(\nabla_{(\mu}"+phi_str+r"\right)\left(\nabla_{\nu)}\square"+psi_str+r"\right)"
-        setNameInternal(term, 1, name)
+        term = setNameInternal(term, 1, name)
 
         aterms["A1"] = term
 
@@ -76,7 +123,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name 
         name = r"-2\left(\nabla_{(\mu}"+psi_str+r"\right)\left(\nabla_{\nu)}\square"+phi_str+r"\right)"
-        setNameInternal(term, 2, name)
+        term = setNameInternal(term, 2, name)
 
         aterms["A2"] = term
 
@@ -86,7 +133,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name 
         name =  r"2(\square "+phi_str+r")(\nabla_\mu\nabla_\nu"+psi_str+r")"
-        setNameInternal(term, 3, name)
+        term = setNameInternal(term, 3, name)
 
         aterms["A3"] = term
 
@@ -96,7 +143,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name 
         name =  r"2(\square "+psi_str+r")(\nabla_\mu\nabla_\nu"+phi_str+r")"
-        setNameInternal(term, 4, name)
+        term = setNameInternal(term, 4, name)
 
         aterms["A4"] = term
 
@@ -107,7 +154,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name 
         name =  r"2g^{\rho\sigma}(\nabla_\rho"+phi_str+r")(\nabla_\sigma\nabla_\mu\nabla_\nu"+psi_str+r")"
-        setNameInternal(term, 5, name)
+        term = setNameInternal(term, 5, name)
 
         aterms["A5"] = term
 
@@ -118,7 +165,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name 
         name =  r"2g^{\rho\sigma}(\nabla_\rho"+psi_str+r")(\nabla_\sigma\nabla_\mu\nabla_\nu"+phi_str+r")"
-        setNameInternal(term, 6, name)
+        term = setNameInternal(term, 6, name)
 
         aterms["A6"] = term
 
@@ -129,7 +176,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma "+phi_str+r"\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho"+psi_str+r"\right)"
-        setNameInternal(term, 7, name)
+        term = setNameInternal(term, 7, name)
 
         aterms["A7"] = term
 
@@ -140,7 +187,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma "+psi_str+r"\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho"+phi_str+r"\right)"
-        setNameInternal(term, 8, name)
+        term = setNameInternal(term, 8, name)
 
         aterms["A8"] = term
 
@@ -151,7 +198,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"\frac{4}{3}R_{\mu\nu}[g^{\rho\sigma}\left(\nabla_\rho"+phi_str+r"\right)\left(\nabla_\sigma "+psi_str+r"\right)]"
-        setNameInternal(term, 9, name)
+        term = setNameInternal(term, 9, name)
 
         aterms["A9"] = term
     
@@ -163,7 +210,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-4 R^\rho_{(\mu}\left(\nabla_{\nu)}"+phi_str+r"\right)\left(\nabla_{\rho}"+psi_str+r"\right)"
-        setNameInternal(term, 10, name)
+        term = setNameInternal(term, 10, name)
 
         aterms["A10"] = term
 
@@ -175,7 +222,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-4 R^\rho_{(\mu}\left(\nabla_{\nu)}"+psi_str+r"\right)\left(\nabla_{\rho}"+phi_str+r"\right)"
-        setNameInternal(term, 11, name)
+        term = setNameInternal(term, 11, name)
 
         aterms["A11"] = term
 
@@ -187,7 +234,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
         #set name
 
         name =  r"\frac{4}{3}R\left(\nabla_{(\mu}"+phi_str+r"\right)\left(\nabla_{\nu)}"+psi_str+r"\right)"
-        setNameInternal(term, 12, name)
+        term = setNameInternal(term, 12, name)
 
         aterms["A12"] = term
 
@@ -197,7 +244,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-g_{\mu\nu}\square"+phi_str+r"\square"+psi_str
-        setNameInternal(term, 13, name)
+        term = setNameInternal(term, 13, name)
         
         aterms["A13"] = term
 
@@ -210,7 +257,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho"+phi_str+r"\right)\left(\nabla_\sigma"+psi_str+r"\right)"
-        setNameInternal(term, 14, name)
+        term = setNameInternal(term, 14, name)
         
         aterms["A14"] = term
 
@@ -223,7 +270,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho"+psi_str+r"\right)\left(\nabla_\sigma"+phi_str+r"\right)"
-        setNameInternal(term, 15, name)
+        term = setNameInternal(term, 15, name)
         
         aterms["A15"] = term
 
@@ -234,7 +281,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"2g_{\mu\nu}R^{\rho\sigma}\left(\nabla_{\rho}"+phi_str+r"\right)\left(\nabla_{\sigma}"+psi_str+r"\right)"
-        setNameInternal(term, 16, name)
+        term = setNameInternal(term, 16, name)
         
         aterms["A16"] = term
 
@@ -244,7 +291,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-\frac{2}{3} g_{\mu\nu} R \,g^{\rho\sigma}\left(\nabla_\rho "+phi_str+r"\right)\left(\nabla_\sigma "+psi_str+r"\right)"
-        setNameInternal(term, 17, name)
+        term = setNameInternal(term, 17, name)
         
         aterms["A17"] = term
 
@@ -255,7 +302,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"\frac{2}{3}g_{\mu\nu}g^{\alpha\beta}g^{\rho\sigma}\left(\nabla_\alpha\nabla_\rho"+phi_str+r"\right)\left(\nabla_\beta\nabla_\sigma"+psi_str+r"\right)"
-        setNameInternal(term, 18, name)
+        term = setNameInternal(term, 18, name)
         
         aterms["A18"] = term
 
@@ -265,7 +312,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\mu\nabla_\rho"+phi_str+r"\right)\left(\nabla_\nu\nabla_\sigma"+psi_str+r"\right)"
-        setNameInternal(term, 19, name)
+        term = setNameInternal(term, 19, name)
         
         aterms["A19"] = term
 
@@ -275,21 +322,63 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
         #set name
         name =  r"-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\nu\nabla_\rho"+phi_str+r"\right)\left(\nabla_\mu\nabla_\sigma"+psi_str+r"\right)"
-        setNameInternal(term, 20, name)
+        term = setNameInternal(term, 20, name)
         
         aterms["A20"] = term
 
     return aterms
 
-def calcAtensor(geom, mv_phi, mv_psi):
-    """Calculates the tensor A[g;phi,psi]
+def calcAtensor(geom, mv_phi, mv_psi, verbose=True):
+    r"""
+    Compute the tensor `A_{\mu\nu}[g;\varphi,\psi] = \sum_{i=1}^{20} A^{(i)}_{\mu\nu}`.
+
+    It enters the anomaly-induced stress-energy tensor as
+    `\tfrac{b'}{2}A_{\mu\nu}[g;\varphi,\varphi] + b\,A_{\mu\nu}[g;\varphi,\psi]`.
+    It is traceless and satisfies
+    `\nabla^\mu A_{\mu\nu}[g;\varphi,\psi] = -\Delta^4\psi\,\nabla_\nu\varphi - \Delta^4\varphi\,\nabla_\nu\psi`.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi``, ``mv_psi`` -- dictionaries returned by
+      :func:`~rmvgrav.vacuum.calculateMVstruct`; pass the same dictionary twice
+      for `A[g;\varphi,\varphi]`
+    - ``verbose`` -- boolean (default: ``True``); print progress bars
+
+    OUTPUT:
+
+    The rank-2 covariant tensor field `A_{\mu\nu}`. The individual terms are kept in
+    its attribute ``.parts`` (the dictionary returned by :func:`calcATerms`).
+
+    EXAMPLES::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcAtensor
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: psi = M.scalar_field(function('w')(r), name='psi', latex_name=r'\psi')
+        sage: mv_psi = calculateMVstruct(geom, psi, verbose=False)
+        sage: A = calcAtensor(geom, mv_phi, mv_psi, verbose=False)
+        sage: A.tensor_type()
+        (0, 2)
+        sage: len(A.parts)
+        20
+        sage: A.up(g, 0).trace() == 0     # A is traceless
+        True
     """
 
-    a_terms = calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)))
+    a_terms = calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), verbose=verbose)
     a_keys = list(a_terms.keys())
     a_tensor = a_terms[a_keys.pop()]
 
-    prog_bar = DiscreteProgressBar(len(a_keys), "Summing terms :")
+    prog_bar = DiscreteProgressBar(len(a_keys), "Summing terms :", enabled=verbose)
     for key in a_keys:
         a_tensor = a_tensor + a_terms[key]
         prog_bar.progress()
@@ -298,18 +387,55 @@ def calcAtensor(geom, mv_phi, mv_psi):
     g_str = geom["g"]._latex_name
     phi_str = mv_phi["f"]._latex_name
     psi_str = mv_psi["f"]._latex_name
-    a_tensor.set_name(latex_name=r"A["+g_str+"; "+phi_str+", "+psi_str+"]")
+    a_tensor = named(a_tensor, r"A["+g_str+"; "+phi_str+", "+psi_str+"]")
 
     a_tensor.parts = a_terms
 
     return a_tensor
 
 
-def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
-    """Calculates all the B-terms of the Mottola-Vaulin vacuum stress-energy tensor
+def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full", verbose=True):
+    r"""
+    Compute the individual terms `B^{(i)}_{\mu\nu}[g;\varphi]`, `i = 1,\dots,10`,
+    of the B-tensor (Mottola & Vaulin 2006, Sec. III).
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+
+    - ``indices`` -- list of integers (default: all terms); compute only these terms
+    - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
+      of each term is its explicit formula, otherwise a short label such as
+      `B^{(3)}[g, \varphi]`
+    - ``verbose`` -- boolean (default: ``True``); print a progress bar
+
+    OUTPUT:
+
+    A dictionary ``{"B1": ..., "B10": ...}`` (only the requested keys) of rank-2
+    covariant tensor fields.
+
+    EXAMPLES::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcBTerms
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: terms = calcBTerms(geom, mv_phi, indices=[4], nameplates="short", verbose=False)
+        sage: list(terms)
+        ['B4']
+        sage: latex(terms['B4'])
+        B^{(4)}[g, \varphi]
     """
     #set up progress bar
-    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :")
+    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :", enabled=verbose)
 
     # extract quantities from geometry
     g = geom["g"]
@@ -340,11 +466,12 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
         if nameplates == "full":
             disp_str = r"B%s:"%(id)
         else:
-            name = r"\B^{(%s)}"%(id)+arg_str
+            name = r"B^{(%s)}"%(id)+arg_str
 
-        term.set_name(latex_name=name)
+        term = named(term, name)
 
-        prog_bar.progress()  
+        prog_bar.progress()
+        return term  
 
     #B1 term
     if 1 in indices:
@@ -352,7 +479,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set_name
         name = r"-\frac{2}{3} \nabla_\mu\nabla_\nu \square "+phi_str
-        setNameInternal(term, 1, name)
+        term = setNameInternal(term, 1, name)
 
         bterms["B1"] = term
 
@@ -363,7 +490,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set_name
         name = r"-4\,C_{\mu\;\;\nu}^{\;\;\rho\;\;\sigma}\nabla_\rho \nabla_\sigma"+phi_str
-        setNameInternal(term, 2, name)
+        term = setNameInternal(term, 2, name)
 
         bterms["B2"] = term
 
@@ -376,7 +503,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set_name
         name = r"-4\,R^\rho_{(\mu}\nabla_{\nu)}\nabla_\rho"+phi_str
-        setNameInternal(term, 3, name)
+        term = setNameInternal(term, 3, name)
 
         bterms["B3"] = term    
 
@@ -386,7 +513,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name
         name = r"\frac{8}{3} R_{\mu\nu}\square"+phi_str
-        setNameInternal(term, 4, name)
+        term = setNameInternal(term, 4, name)
 
         bterms["B4"] = term        
 
@@ -396,7 +523,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name
         name = r"\frac{4}{3} R \nabla_\mu\nabla_\nu"+phi_str
-        setNameInternal(term, 5, name)
+        term = setNameInternal(term, 5, name)
         
         bterms["B5"] = term  
 
@@ -407,7 +534,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name 
         name = r"-\frac{2}{3} \left(\nabla_{(\mu} R\right)\left( \nabla_{\nu)}"+phi_str+r"\right)"
-        setNameInternal(term, 6, name)
+        term = setNameInternal(term, 6, name)
 
         bterms["B6"] = term  
 
@@ -417,7 +544,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name 
         name = r"\frac{2}{3} g_{\mu\nu}\square^2 "+phi_str
-        setNameInternal(term, 7, name)
+        term = setNameInternal(term, 7, name)
 
         bterms["B7"] = term  
 
@@ -428,7 +555,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name 
         name = r"2 g_{\mu\nu} R^{\rho\sigma}\nabla_\rho\nabla_\sigma"+phi_str
-        setNameInternal(term, 8, name)
+        term = setNameInternal(term, 8, name)
 
         bterms["B8"] = term  
 
@@ -438,7 +565,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name 
         name = r"-\frac{4}{3} g_{\mu\nu}R\square"+phi_str
-        setNameInternal(term, 9, name)
+        term = setNameInternal(term, 9, name)
 
         bterms["B9"] = term  
 
@@ -450,21 +577,56 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full"):
 
         #set name 
         name = r"\frac{1}{3}g_{\mu\nu}\, g^{\rho\sigma}\left(\nabla_\rho R\right)\nabla_\sigma"+phi_str
-        setNameInternal(term, 10, name)
+        term = setNameInternal(term, 10, name)
 
         bterms["B10"] = term  
     
     return bterms
 
-def calcBtensor(geom, mv_phi):
-    """Calculates the tensor B[g;phi]
+def calcBtensor(geom, mv_phi, verbose=True):
+    r"""
+    Compute the tensor `B_{\mu\nu}[g;\varphi] = \sum_{i=1}^{10} B^{(i)}_{\mu\nu}`.
+
+    It enters the anomaly-induced stress-energy tensor as
+    `b'\,B_{\mu\nu}[g;\varphi] + b\,B_{\mu\nu}[g;\psi]`. Its trace is
+    `B^\mu_{\;\mu} = 2\Delta^4\varphi` and its divergence is
+    `\nabla^\mu B_{\mu\nu} = \tfrac{1}{2}(E - \tfrac{2}{3}\Box R)\nabla_\nu\varphi`.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+    - ``verbose`` -- boolean (default: ``True``); print progress bars
+
+    OUTPUT:
+
+    The rank-2 covariant tensor field `B_{\mu\nu}`, with the individual terms in
+    ``.parts``.
+
+    EXAMPLES::
+
+        sage: from rmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        ....:                          calcBtensor, paneitz4)
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: B = calcBtensor(geom, mv_phi, verbose=False)
+        sage: B.up(g, 0).trace() == 2*paneitz4(geom, mv_phi)
+        True
     """
 
-    b_terms = calcBTerms(geom, mv_phi, indices = list(range(1,11)))
+    b_terms = calcBTerms(geom, mv_phi, indices = list(range(1,11)), verbose=verbose)
     b_keys = list(b_terms.keys())
     b_tensor = b_terms[b_keys.pop()]
 
-    prog_bar = DiscreteProgressBar(len(b_keys), "Summing terms :")
+    prog_bar = DiscreteProgressBar(len(b_keys), "Summing terms :", enabled=verbose)
     for key in b_keys:
         b_tensor = b_tensor + b_terms[key]
         prog_bar.progress()
@@ -472,18 +634,57 @@ def calcBtensor(geom, mv_phi):
     #set name
     g_str = geom["g"]._latex_name
     phi_str = mv_phi["f"]._latex_name
-    b_tensor.set_name(latex_name=r"B["+g_str+"; "+phi_str+"]")
+    b_tensor = named(b_tensor, r"B["+g_str+"; "+phi_str+"]")
 
     b_tensor.parts = b_terms
 
     return b_tensor
 
 
-def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
-    """Calculates all the C-terms of the Mottola-Vaulin vacuum stress-energy tensor
+def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full", verbose=True):
+    r"""
+    Compute the individual terms `C^{(i)}_{\mu\nu}[g;\varphi]`, `i = 1,\dots,5`, of the
+    C-tensor.
+
+    The two terms of Mottola & Vaulin (2006), eq. (3.37), are rewritten in terms of
+    the Schouten tensor `S_{\mu\nu} = \tfrac{1}{2}(R_{\mu\nu} - \tfrac{1}{6}g_{\mu\nu}R)`
+    to avoid differentiating the Weyl tensor; see the documentation notebook.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+
+    - ``indices`` -- list of integers (default: all terms); compute only these terms
+    - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
+      of each term is its explicit formula, otherwise a short label such as
+      `C^{(3)}[g, \varphi]`
+    - ``verbose`` -- boolean (default: ``True``); print a progress bar
+
+    OUTPUT:
+
+    A dictionary ``{"C1": ..., "C5": ...}`` (only the requested keys) of rank-2
+    covariant tensor fields.
+
+    EXAMPLES:
+
+    The Weyl tensor vanishes in conformally flat spacetimes, and with it `C^{(4)}`::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcCTerms
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,x,y,z> = M.chart()
+        sage: a = function('a')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1], g[2,2], g[3,3] = -a(t)^2, a(t)^2, a(t)^2, a(t)^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(t), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: calcCTerms(geom, mv_phi, indices=[4], verbose=False)['C4'] == 0
+        True
     """
     #set up progress bar
-    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :")
+    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :", enabled=verbose)
 
     # extract quantities from geometry
     g = geom["g"]
@@ -516,10 +717,11 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
         if nameplates == "full":
             disp_str = r"C%s:"%(id)
         else:
-            name = r"\C^{(%s)}"%(id)+arg_str
+            name = r"C^{(%s)}"%(id)+arg_str
 
-        term.set_name(latex_name=name)
-        prog_bar.progress() 
+        term = named(term, name)
+        prog_bar.progress()
+        return term
 
     #C1 term
     if 1 in indices:
@@ -529,7 +731,7 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
 
         #set_name
         name = r"4\,"+phi_str+r"\,\nabla_\alpha \nabla_{(\mu}S_{\nu)}^\alpha "
-        setNameInternal(term, 1, name)
+        term = setNameInternal(term, 1, name)
 
         cterms["C1"] = term
 
@@ -538,8 +740,8 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
         term = -4*phi*boxschout
 
         #set_name
-        name = r""
-        setNameInternal(term, 2, name)
+        name = r"-4\,"+phi_str+r"\,\Box S_{\mu\nu}"
+        term = setNameInternal(term, 2, name)
 
         cterms["C2"] = term
 
@@ -557,7 +759,7 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
 
         #set_name
         name = r"8\left(S_{\alpha (\mu;\nu)} -S_{(\nu \mu);\alpha}\right) \nabla^\alpha"+phi_str
-        setNameInternal(term, 3, name)
+        term = setNameInternal(term, 3, name)
 
         cterms["C3"] = term
 
@@ -570,7 +772,7 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
 
         #set_name
         name = r"-4 C_{(\mu\;\;\nu)}^{\;\;\beta\;\;\alpha}\left(\nabla_\alpha \nabla_\beta"+phi_str+r"\right)"
-        setNameInternal(term, 4, name)
+        term = setNameInternal(term, 4, name)
 
         cterms["C4"] = term
 
@@ -583,21 +785,54 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full"):
 
         #set_name
         name = r"-2 C_{\mu\;\,\nu}^{\;\,\rho\;\,\sigma} R_{\rho\sigma}" + phi_str
-        setNameInternal(term, 5, name)
+        term = setNameInternal(term, 5, name)
 
         cterms["C5"] = term
 
     return cterms
 
-def calcCtensor(geom, mv_phi):
-    """Calculates the tensor C[g;phi]
+def calcCtensor(geom, mv_phi, verbose=True):
+    r"""
+    Compute the tensor `C_{\mu\nu}[g;\varphi] = \sum_{i=1}^{5} C^{(i)}_{\mu\nu}`.
+
+    It enters the anomaly-induced stress-energy tensor as `b\,C_{\mu\nu}[g;\varphi]`.
+    It is traceless and satisfies
+    `\nabla^\mu C_{\mu\nu} = \tfrac{1}{2}C^2\,\nabla_\nu\varphi`.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+    - ``verbose`` -- boolean (default: ``True``); print progress bars
+
+    OUTPUT:
+
+    The rank-2 covariant tensor field `C_{\mu\nu}`, with the individual terms in
+    ``.parts``.
+
+    EXAMPLES::
+
+        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcCtensor
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: C = calcCtensor(geom, mv_phi, verbose=False)
+        sage: C.up(g, 0).trace() == 0     # C is traceless
+        True
     """
 
-    c_terms = calcCTerms(geom, mv_phi, indices = list(range(1,6)))
+    c_terms = calcCTerms(geom, mv_phi, indices = list(range(1,6)), verbose=verbose)
     c_keys = list(c_terms.keys())
     c_tensor = c_terms[c_keys.pop()]
 
-    prog_bar = DiscreteProgressBar(len(c_keys), "Summing terms :")
+    prog_bar = DiscreteProgressBar(len(c_keys), "Summing terms :", enabled=verbose)
     for key in c_keys:
         c_tensor = c_tensor + c_terms[key]
         prog_bar.progress()
@@ -605,7 +840,7 @@ def calcCtensor(geom, mv_phi):
     #set name
     g_str = geom["g"]._latex_name
     phi_str = mv_phi["f"]._latex_name
-    c_tensor.set_name(latex_name=r"C["+g_str+"; "+phi_str+"]")
+    c_tensor = named(c_tensor, r"C["+g_str+"; "+phi_str+"]")
 
     c_tensor.parts = c_terms
 

@@ -1,6 +1,6 @@
 """Traces, conservation laws and the E-tensor of Mottola & Vaulin,
 Phys. Rev. D 74, 064004 (2006), on a static spherically symmetric background
-(mirrors notebooks/consistency_checks_with_paper.ipynb).
+(mirrors docs/notebooks/consistency_checks_with_paper.ipynb).
 
 The F-tensor comparison is not included: it deviates from the paper by a term
 that looks like a typo there (see the notebook).
@@ -19,10 +19,10 @@ def tensors(spherical):
     s = spherical
     geom, mv_phi, mv_psi = s["geom"], s["mv_phi"], s["mv_psi"]
     return dict(
-        A_e=calcAtensor(geom, mv_phi, mv_phi),
-        B_e=calcBtensor(geom, mv_phi),
-        A_f=calcAtensor(geom, mv_phi, mv_psi),
-        C_f=calcCtensor(geom, mv_phi),
+        A_e=calcAtensor(geom, mv_phi, mv_phi, verbose=False),
+        B_e=calcBtensor(geom, mv_phi, verbose=False),
+        A_f=calcAtensor(geom, mv_phi, mv_psi, verbose=False),
+        C_f=calcCtensor(geom, mv_phi, verbose=False),
     )
 
 

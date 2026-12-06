@@ -1,0 +1,5 @@
+/* Long displayed equations from the notebooks scroll instead of overflowing. */
+.math, mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+}

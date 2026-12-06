@@ -1,0 +1,200 @@
+# How the code works
+
+This page is for readers who want to follow the source code: how the calculation is organised,
+what the intermediate dictionaries contain, the index conventions, and the implementation
+choices that make the code differ from the formulas in the paper.
+
+## The pipeline
+
+Every calculation follows the same four steps. Each step takes the results of the previous ones,
+so that no derivative is computed twice.
+
+```text
+metric g ──► calculateGeometricStruct ──► geom ──► calculateInvariants ──► cinva
+                                           │
+scalar field φ ──► calculateMVstruct(geom, φ) ──► mv_phi
+scalar field ψ ──► calculateMVstruct(geom, ψ) ──► mv_psi
+                                           │
+              paneitz4 / dilatationCurrent / calcAtensor / calcBtensor / calcCtensor
+```
+
+Computing covariant derivatives is by far the most expensive part of the calculation. The
+dictionaries `geom` and `mv_phi` cache them: the connection, curvature, and up to three
+derivatives of each field are computed **once** and reused by every tensor term.
+
+## The dictionaries
+
+### `geom`: returned by `calculateGeometricStruct(g)`
+
+| key | object | index positions |
+|---|---|---|
+| `"g"` | the metric (a copy) | $g_{\mu\nu}$ |
+| `"nabla"` | Levi-Civita connection | – |
+| `"Ric"` | Ricci tensor | $R^{\mu\nu}$, **both up** |
+| `"R"` | Ricci scalar | – |
+| `"C"` | Weyl tensor | $C^{\mu\nu\rho\sigma}$, **all up** |
+
+### `cinva`: returned by `calculateInvariants(geom)`
+
+| key | object |
+|---|---|
+| `"CC"` | $C^2$, the square of the Weyl tensor |
+| `"GB"` | $E$, the Gauss–Bonnet density |
+| `"boxR"` | $\Box R$ |
+
+### `mv_phi`: returned by `calculateMVstruct(geom, phi)`
+
+The name refers to Mottola–Vaulin. All tensors have their indices **down**.
+
+| key | object |
+|---|---|
+| `"f"` | the field $\varphi$ itself (a copy) |
+| `"df"` | $\nabla_a\varphi$ |
+| `"ddf"` | $\nabla_b\nabla_a\varphi$ |
+| `"dddf"` | $\nabla_c\nabla_b\nabla_a\varphi$ |
+| `"boxf"` | $\Box\varphi$ |
+| `"dboxf"` | $\nabla_a\Box\varphi$ |
+| `"ddboxf"` | $\nabla_b\nabla_a\Box\varphi$ |
+| `"boxboxf"` | $\Box^2\varphi$ |
+
+## Reading SageManifolds index notation
+
+The source code uses the index notation of SageManifolds. Three rules are enough to read it.
+
+1. **Index strings.** `T["^ij_k"]` labels the indices of a type-(2,1) tensor. A letter that
+   appears both up and down is contracted, and a product of labelled tensors is a tensor product
+   followed by these contractions. For example,
+
+   ```python
+   ricc["^kl"] * dphi["_l"]      # R^{kl} ∇_l φ
+   dddpsi.up(g, 0)["^k_kl"]      # g^{ab} ∇_l ∇_b ∇_a ψ = ∇_l □ψ
+   ```
+
+2. **Raising and lowering.** `T.up(g, pos)` raises the index in slot `pos` (all indices if
+   `pos` is omitted), and `T.down(g, pos)` lowers it.
+
+3. **The derivative index comes last.** `nabla(T)` appends the derivative index *at the end*:
+   $(\nabla T)_{ab\,c} = \nabla_c T_{ab}$. This is why `mv["dddf"][a,b,c]` is
+   $\nabla_c\nabla_b\nabla_a\varphi$ and not $\nabla_a\nabla_b\nabla_c\varphi$. It matters for
+   third derivatives, because $\nabla_c\nabla_b\nabla_a\varphi$ is symmetric only in $a,b$.
+
+## The implemented terms
+
+Each tensor is computed as a sum of terms. These are the expressions of [1], but several terms
+were split or rewritten (product rule, contracted Bianchi identity) so that only the cached
+derivatives are needed. Each term is computed in its own block, `if i in indices:`, in
+[`stress_tensors.py`](https://github.com/Joachim-Pomper/RMVGrav/blob/main/src/rmvgrav/stress_tensors.py).
+The tables show the LaTeX label the code attaches to each term, which is the formula it implements.
+They are extracted automatically from the source code.
+
+
+### A-tensor (`calcATerms`)
+
+| term | implemented expression |
+|---|---|
+| `A1` | $-2\left(\nabla_{(\mu}\varphi\right)\left(\nabla_{\nu)}\square\psi\right)$ |
+| `A2` | $-2\left(\nabla_{(\mu}\psi\right)\left(\nabla_{\nu)}\square\varphi\right)$ |
+| `A3` | $2(\square \varphi)(\nabla_\mu\nabla_\nu\psi)$ |
+| `A4` | $2(\square \psi)(\nabla_\mu\nabla_\nu\varphi)$ |
+| `A5` | $2g^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\nabla_\mu\nabla_\nu\psi)$ |
+| `A6` | $2g^{\rho\sigma}(\nabla_\rho\psi)(\nabla_\sigma\nabla_\mu\nabla_\nu\varphi)$ |
+| `A7` | $-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma \varphi\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho\psi\right)$ |
+| `A8` | $-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\sigma \psi\right)\left(\nabla_\mu\nabla_\nu\nabla_\rho\varphi\right)$ |
+| `A9` | $\frac{4}{3}R_{\mu\nu}[g^{\rho\sigma}\left(\nabla_\rho\varphi\right)\left(\nabla_\sigma \psi\right)]$ |
+| `A10` | $-4 R^\rho_{(\mu}\left(\nabla_{\nu)}\varphi\right)\left(\nabla_{\rho}\psi\right)$ |
+| `A11` | $-4 R^\rho_{(\mu}\left(\nabla_{\nu)}\psi\right)\left(\nabla_{\rho}\varphi\right)$ |
+| `A12` | $\frac{4}{3}R\left(\nabla_{(\mu}\varphi\right)\left(\nabla_{\nu)}\psi\right)$ |
+| `A13` | $-g_{\mu\nu}\square\varphi\square\psi$ |
+| `A14` | $\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho\varphi\right)\left(\nabla_\sigma\psi\right)$ |
+| `A15` | $\frac{1}{3}g_{\mu\nu}g^{\rho\sigma}\left(\square\nabla_\rho\psi\right)\left(\nabla_\sigma\varphi\right)$ |
+| `A16` | $2g_{\mu\nu}R^{\rho\sigma}\left(\nabla_{\rho}\varphi\right)\left(\nabla_{\sigma}\psi\right)$ |
+| `A17` | $-\frac{2}{3} g_{\mu\nu} R \,g^{\rho\sigma}\left(\nabla_\rho \varphi\right)\left(\nabla_\sigma \psi\right)$ |
+| `A18` | $\frac{2}{3}g_{\mu\nu}g^{\alpha\beta}g^{\rho\sigma}\left(\nabla_\alpha\nabla_\rho\varphi\right)\left(\nabla_\beta\nabla_\sigma\psi\right)$ |
+| `A19` | $-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\mu\nabla_\rho\varphi\right)\left(\nabla_\nu\nabla_\sigma\psi\right)$ |
+| `A20` | $-\frac{4}{3}g^{\rho\sigma}\left(\nabla_\nu\nabla_\rho\varphi\right)\left(\nabla_\mu\nabla_\sigma\psi\right)$ |
+
+### B-tensor (`calcBTerms`)
+
+| term | implemented expression |
+|---|---|
+| `B1` | $-\frac{2}{3} \nabla_\mu\nabla_\nu \square \varphi$ |
+| `B2` | $-4\,C_{\mu\;\;\nu}^{\;\;\rho\;\;\sigma}\nabla_\rho \nabla_\sigma\varphi$ |
+| `B3` | $-4\,R^\rho_{(\mu}\nabla_{\nu)}\nabla_\rho\varphi$ |
+| `B4` | $\frac{8}{3} R_{\mu\nu}\square\varphi$ |
+| `B5` | $\frac{4}{3} R \nabla_\mu\nabla_\nu\varphi$ |
+| `B6` | $-\frac{2}{3} \left(\nabla_{(\mu} R\right)\left( \nabla_{\nu)}\varphi\right)$ |
+| `B7` | $\frac{2}{3} g_{\mu\nu}\square^2 \varphi$ |
+| `B8` | $2 g_{\mu\nu} R^{\rho\sigma}\nabla_\rho\nabla_\sigma\varphi$ |
+| `B9` | $-\frac{4}{3} g_{\mu\nu}R\square\varphi$ |
+| `B10` | $\frac{1}{3}g_{\mu\nu}\, g^{\rho\sigma}\left(\nabla_\rho R\right)\nabla_\sigma\varphi$ |
+
+### C-tensor (`calcCTerms`)
+
+| term | implemented expression |
+|---|---|
+| `C1` | $4\,\varphi\,\nabla_\alpha \nabla_{(\mu}S_{\nu)}^\alpha$ |
+| `C2` | $-4\,\varphi\,\Box S_{\mu\nu}$ |
+| `C3` | $8\left(S_{\alpha (\mu;\nu)} -S_{(\nu \mu);\alpha}\right) \nabla^\alpha\varphi$ |
+| `C4` | $-4 C_{(\mu\;\;\nu)}^{\;\;\beta\;\;\alpha}\left(\nabla_\alpha \nabla_\beta\varphi\right)$ |
+| `C5` | $-2 C_{\mu\;\,\nu}^{\;\,\rho\;\,\sigma} R_{\rho\sigma}\varphi$ |
+
+In the C-tensor, $S_{\mu\nu} = \tfrac{1}{2}\left(R_{\mu\nu} - \tfrac{1}{6}g_{\mu\nu}R\right)$ is
+the Schouten tensor. The original expression contains second derivatives of the Weyl tensor, which
+are expensive to compute. Writing them in terms of derivatives of $S_{\mu\nu}$ avoids this; the
+derivation is in the {doc}`documentation notebook <notebooks/documentation_mv_semi_class_grav>`.
+
+### Working with the terms
+
+- `calcAtensor`, `calcBtensor` and `calcCtensor` return the sum and keep the individual terms
+  in the attribute `.parts`, e.g. `A.parts["A3"]`.
+- `calcATerms`, `calcBTerms` and `calcCTerms` return only the dictionary of terms. Use
+  `indices=[...]` to compute a subset, which is useful when you are interested in one particular
+  contribution.
+- `nameplates="full"` (the default) names each term by its formula, as in the tables above. Any
+  other value gives short labels such as $A^{(3)}[g, \varphi, \psi]$.
+
+## Implementation details worth knowing
+
+**Exact rational coefficients.** The package is written in plain Python (`.py`), not as
+`.sage` files, so the Sage preparser does not run on it. In plain Python `2/3` is the float
+`0.666…`. All coefficients are therefore written as `Integer(2)/3`, which keeps them exact, and
+powers are written as `**` instead of `^`. Keep this in mind when you add code to the package.
+In notebooks and `.sage` files the preparser takes care of it.
+
+**Vanishing results.** When a quantity vanishes identically (for example $\Box\varphi = 0$ for a
+harmonic field), SageMath returns a shared, immutable zero that cannot be renamed. All naming
+therefore goes through the internal helper `rmvgrav._naming.named`, which names a mutable copy
+in that case.
+
+**Progress bars.** All long-running functions print a progress bar. Pass `verbose=False` to
+silence it, for example in scripts and tests.
+
+**Simplification.** SageManifolds simplifies every component automatically. For complicated
+backgrounds this, not the tensor algebra, dominates the run time. Two habits help:
+
+- Keep unknown functions symbolic (`function('f')(r)`) during the tensor calculation, and
+  substitute explicit expressions afterwards with `.subs(...)`. The notebooks do this to impose
+  $h = f$ or to insert the exact Schwarzschild solutions.
+- Tell Sage the ranges of your variables with `assume(...)`, e.g. `assume(r > r_s)`. This
+  matters especially when logarithms are involved.
+
+As a guide, on a general static, spherically symmetric metric with time-dependent fields
+$\varphi = \varphi(r) + 2p\kappa t$, computing $A[\varphi,\varphi]$, $B[\varphi]$,
+$A[\varphi,\psi]$ and $C[\varphi]$ took about three and a half minutes on the machine used to
+develop the package. On Schwarzschild with static fields, the full $T_{\mu\nu}$ took under a
+minute.
+
+## Package layout
+
+```text
+src/rmvgrav/
+├── __init__.py          public API (from rmvgrav import *)
+├── geometry.py          calculateGeometricStruct, calculateInvariants
+├── vacuum.py            calculateMVstruct, paneitz4, dilatationCurrent
+├── stress_tensors.py    calcATerms/calcAtensor, calcBTerms/calcBtensor, calcCTerms/calcCtensor
+├── progress.py          DiscreteProgressBar
+├── _naming.py           internal: named()
+└── exact_solutions/
+    ├── schwarzschild.py     static solutions of the auxiliary-field equations
+    └── conformally_flat.py  local tensors on conformally flat spacetimes
+```

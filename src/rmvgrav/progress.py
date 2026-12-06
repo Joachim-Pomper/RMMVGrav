@@ -2,8 +2,12 @@
 
 
 class DiscreteProgressBar():
+    """Text progress bar printed on a single line; ends with a newline when complete.
 
-    def __init__(self, total_steps, text="Progress: "):
+    With ``enabled=False`` nothing is printed.
+    """
+
+    def __init__(self, total_steps, text="Progress: ", enabled=True):
 
         #stats
         self.total_steps = total_steps
@@ -13,12 +17,17 @@ class DiscreteProgressBar():
         #visuals
         self.bar = None
         self.text = text
+        self.enabled = enabled
 
         self.update()
 
     def display(self):
 
-        print(f"\r{self.bar}{self.percent}%", end="", flush=True)
+        if not self.enabled:
+            return
+
+        end = "\n" if self.current_step >= self.total_steps else ""
+        print(f"\r{self.bar}{self.percent}%", end=end, flush=True)
 
         return
         

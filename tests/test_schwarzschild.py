@@ -1,9 +1,10 @@
 """The analytic solutions of the conformalon equation on Schwarzschild
-(mirrors notebooks/exact_solutions_schwarzschild.ipynb)."""
+(mirrors docs/notebooks/exact_solutions_schwarzschild.ipynb)."""
 
 import pytest
-from sage.all import SR, Integer, diff, matrix
+from sage.all import SR, Integer, diff, latex, matrix
 
+from rmvgrav import calcBtensor, calculateMVstruct, paneitz4
 from rmvgrav.exact_solutions import (
     dphi_ss_8, dphi_ss_h, dphi_ss_i, dphi_ss_q,
     phi_ss_8, phi_ss_h, phi_ss_i, phi_ss_q,
@@ -71,3 +72,19 @@ def test_wronskian(schwarzschild):
     wronski = matrix(SR, [[diff(s, r, j) for s in basis] for j in range(4)])
     expected = Integer(3) / ((r - r_s) ** 4 * r_s**2)
     assert simp(wronski.det() - expected) == 0
+
+
+@pytest.mark.parametrize("field", ["constant", "harmonic"])
+def test_fields_with_vanishing_derivatives(schwarzschild, field):
+    """Box(phi) = 0 makes Sage return its immutable zero; naming it must not fail."""
+    r, r_s, geom = schwarzschild["r"], schwarzschild["r_s"], schwarzschild["geom"]
+    M = geom["g"].domain()
+    expr = {"constant": SR(1), "harmonic": phi_ss_h(r, r_s)}[field]
+    phi = M.scalar_field(expr, name="phi", latex_name=r"\varphi")
+    mv_phi = calculateMVstruct(geom, phi, verbose=False)
+    assert mv_phi["boxf"] == 0
+    assert latex(mv_phi["boxf"]) == r"\square\varphi"
+    assert mv_phi["boxf"] is not M.zero_scalar_field()   # shared zero left untouched
+    assert paneitz4(geom, mv_phi) == 0
+    B = calcBtensor(geom, mv_phi, verbose=False)
+    assert B.up(geom["g"], 0).trace() == 0

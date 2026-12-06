@@ -8,6 +8,10 @@ solutions on Schwarzschild and conformally flat backgrounds.
 Reference: E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
 Phys. Rev. D 74, 064004 (2006).
 
+**Documentation:** <https://joachim-pomper.github.io/RMVGrav/>, covering the physics background,
+a tutorial, implementation details, the API reference and the notebooks. Sources are in [`docs/`](docs);
+see [docs/developing.md](docs/developing.md) for building them locally.
+
 ## Installation
 
 Requires a working SageMath (tested with 10.7). Install the package into Sage's Python:
@@ -29,7 +33,7 @@ mv_phi = calculateMVstruct(geom, phi)         # phi: a scalar field on the manif
 E      = calcAtensor(geom, mv_phi, mv_phi)/2 + calcBtensor(geom, mv_phi)
 ```
 
-The notebooks in [`notebooks/`](notebooks) document the package and reproduce the
+The notebooks in [`docs/notebooks/`](docs/notebooks) document the package and reproduce the
 checks against the paper.
 
 ## Tests
@@ -38,4 +42,5 @@ checks against the paper.
 conda activate sage
 pytest -m "not slow"   # quick checks
 pytest                 # everything, including the comparison with the paper (several minutes)
+sage -t --force-lib src/rmvgrav/   # docstring examples
 ```
