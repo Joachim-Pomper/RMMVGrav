@@ -3,7 +3,7 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rmv-gravity"
+name = "RMVGrav"
 version = "0.1.0"
 description = "SageMath tools for the Mottola-Vaulin effective action of the conformal anomaly"
 readme = "README.md"

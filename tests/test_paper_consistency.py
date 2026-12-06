@@ -9,7 +9,7 @@ that looks like a typo there (see the notebook).
 import pytest
 from sage.all import Integer, diff, expand
 
-from rmv_gravity import calcAtensor, calcBtensor, calcCtensor
+from rmvgrav import calcAtensor, calcBtensor, calcCtensor
 
 pytestmark = pytest.mark.slow
 
