@@ -22,8 +22,8 @@ Clone the repository and install it in *editable* mode, so that changes to the s
 effect without reinstalling:
 
 ```bash
-git clone https://github.com/Joachim-Pomper/RMVGrav.git
-cd RMVGrav
+git clone https://github.com/Joachim-Pomper/RMMVGrav.git
+cd RMMVGrav
 conda activate sage
 pip install -e ".[test]"        # [test] also installs pytest
 ```

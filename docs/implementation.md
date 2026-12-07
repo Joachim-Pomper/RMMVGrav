@@ -83,7 +83,7 @@ The source code uses the index notation of SageManifolds. Three rules are enough
 Each tensor is computed as a sum of terms. These are the expressions of {cite:p}`MottolaVaulin2006`, but several terms
 were split or rewritten (product rule, contracted Bianchi identity) so that only the cached
 derivatives are needed. Each term is computed in its own block, `if i in indices:`, in
-[`stress_tensors.py`](https://github.com/Joachim-Pomper/RMVGrav/blob/main/src/rmmvgrav/stress_tensors.py).
+[`stress_tensors.py`](https://github.com/Joachim-Pomper/RMMVGrav/blob/main/src/rmmvgrav/stress_tensors.py).
 The tables show the LaTeX label the code attaches to each term, which is the formula it implements.
 
 ### A-tensor (`calcATerms`)

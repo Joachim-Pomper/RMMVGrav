@@ -60,4 +60,4 @@ The workflow `.github/workflows/docs.yml` builds the documentation on every push
 to GitHub Pages from the `main` branch. One-time setup on GitHub:
 *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
 
-The site is then available at <https://joachim-pomper.github.io/RMVGrav/>.
+The site is then available at <https://joachim-pomper.github.io/RMMVGrav/>.

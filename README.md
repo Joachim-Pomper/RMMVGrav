@@ -8,7 +8,7 @@ solutions on Schwarzschild and conformally flat backgrounds.
 Reference: E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
 Phys. Rev. D 74, 064004 (2006).
 
-**Documentation:** <https://joachim-pomper.github.io/RMVGrav/>, covering the physics background,
+**Documentation:** <https://joachim-pomper.github.io/RMMVGrav/>, covering the physics background,
 a tutorial, implementation details, the API reference and the notebooks. Sources are in [`docs/`](docs);
 see [docs/developing.md](docs/developing.md) for building them locally.
 
