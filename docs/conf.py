@@ -60,3 +60,36 @@ html_theme = "furo"
 html_title = f"RMMVgrav {release}"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+
+# Colour scheme; the background and typography are in _static/custom.css.
+html_theme_options = {
+    "light_css_variables": {
+        "color-brand-primary": "#4f46e5",
+        "color-brand-content": "#4338ca",
+        "color-brand-visited": "#7c3aed",
+        "color-background-primary": "#fbfbfe",
+        "color-background-secondary": "#f3f4fb",
+        "color-background-hover": "#e9eafa",
+        "color-background-hover--transparent": "#e9eafa00",
+        "color-background-border": "#e3e5f3",
+        "color-sidebar-background": "rgba(243, 244, 251, 0.72)",
+        "color-toc-background": "transparent",
+        "color-highlighted-background": "#e0e7ff",
+    },
+    "dark_css_variables": {
+        "color-brand-primary": "#a5b4fc",
+        "color-brand-content": "#93c5fd",
+        "color-brand-visited": "#c4b5fd",
+        "color-foreground-primary": "#e6e9f2",
+        "color-foreground-secondary": "#aab1c5",
+        "color-foreground-muted": "#8189a1",
+        "color-background-primary": "#0b1020",
+        "color-background-secondary": "#121933",
+        "color-background-hover": "#1c2547",
+        "color-background-hover--transparent": "#1c254700",
+        "color-background-border": "#232d52",
+        "color-sidebar-background": "rgba(18, 25, 51, 0.72)",
+        "color-toc-background": "transparent",
+        "color-highlighted-background": "#1e2a5a",
+    },
+}

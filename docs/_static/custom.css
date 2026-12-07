@@ -3,3 +3,85 @@
     overflow-x: auto;
     overflow-y: hidden;
 }
+
+/* ---------------------------------------------------------------------------
+ * "Spacetime" look on top of furo.
+ * Colours are set in conf.py (html_theme_options); this file adds the
+ * background and a few typographic touches.
+ * ------------------------------------------------------------------------- */
+
+body {
+    --rmmv-glow:
+        radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.10), transparent 70%),
+        radial-gradient(50rem 35rem at 110% 0%, rgba(20, 184, 166, 0.08), transparent 70%);
+    --rmmv-heading-gradient: linear-gradient(90deg, #4f46e5, #14b8a6);
+}
+
+body[data-theme="dark"] {
+    --rmmv-glow: none;
+    --rmmv-heading-gradient: linear-gradient(90deg, #a5b4fc, #5eead4);
+}
+@media (prefers-color-scheme: dark) {
+    body:not([data-theme="light"]) {
+        --rmmv-glow: none;
+        --rmmv-heading-gradient: linear-gradient(90deg, #a5b4fc, #5eead4);
+    }
+}
+
+body {
+    background-color: var(--color-background-primary);
+    background-image: var(--rmmv-glow);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: 100% 100%;
+}
+
+/* Let the background show through the sidebar, with a frosted-glass effect. */
+.sidebar-drawer {
+    backdrop-filter: blur(6px);
+}
+
+/* Headings: serif, to match the typeset mathematics. */
+h1, h2, h3, h4 {
+    font-family: "Iowan Old Style", "Palatino Linotype", "URW Palladio L", Palatino,
+                 "Book Antiqua", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+}
+article h1 {
+    padding-bottom: 0.35em;
+    background-image: var(--rmmv-heading-gradient);
+    background-size: 4.5rem 3px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+}
+.sidebar-brand-text {
+    font-family: "Iowan Old Style", "Palatino Linotype", "URW Palladio L", Palatino,
+                 "Book Antiqua", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* Tables: rounded, with a tinted header. */
+article table.docutils {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--color-table-border);
+    border: none;
+}
+article table.docutils th {
+    background: var(--color-table-header-background);
+}
+
+/* Code cells and notebook outputs: soft rounded panels. */
+div.highlight, .cell_output .output {
+    border-radius: 0.5rem;
+}
+
+/* Tables start at the left margin of the text instead of being centred. */
+article table.docutils.align-default {
+    margin-left: 0;
+    margin-right: auto;
+}
