@@ -2,7 +2,7 @@
 
 This page is for readers who want to follow the source code: how the calculation is organised,
 what the intermediate dictionaries contain, the index conventions, and the implementation
-choices that make the code differ from the formulas in the paper.
+choices that make the code differ from the formulas in the paper {cite:t}`MottolaVaulin2006`.
 
 ## The pipeline
 
@@ -44,7 +44,7 @@ derivatives of each field are computed **once** and reused by every tensor term.
 
 ### `mv_phi`: returned by `calculateMVstruct(geom, phi)`
 
-The name refers to Mottola–Vaulin. All tensors have their indices **down**.
+The name refers to Mottola–Vaulin {cite:t}`MottolaVaulin2006`. All tensors have their indices **down**.
 
 | key | object |
 |---|---|
@@ -80,13 +80,11 @@ The source code uses the index notation of SageManifolds. Three rules are enough
 
 ## The implemented terms
 
-Each tensor is computed as a sum of terms. These are the expressions of [1], but several terms
+Each tensor is computed as a sum of terms. These are the expressions of {cite:p}`MottolaVaulin2006`, but several terms
 were split or rewritten (product rule, contracted Bianchi identity) so that only the cached
 derivatives are needed. Each term is computed in its own block, `if i in indices:`, in
-[`stress_tensors.py`](https://github.com/Joachim-Pomper/RMVGrav/blob/main/src/rmvgrav/stress_tensors.py).
+[`stress_tensors.py`](https://github.com/Joachim-Pomper/RMVGrav/blob/main/src/rmmvgrav/stress_tensors.py).
 The tables show the LaTeX label the code attaches to each term, which is the formula it implements.
-They are extracted automatically from the source code.
-
 
 ### A-tensor (`calcATerms`)
 
@@ -138,11 +136,6 @@ They are extracted automatically from the source code.
 | `C4` | $-4 C_{(\mu\;\;\nu)}^{\;\;\beta\;\;\alpha}\left(\nabla_\alpha \nabla_\beta\varphi\right)$ |
 | `C5` | $-2 C_{\mu\;\,\nu}^{\;\,\rho\;\,\sigma} R_{\rho\sigma}\varphi$ |
 
-In the C-tensor, $S_{\mu\nu} = \tfrac{1}{2}\left(R_{\mu\nu} - \tfrac{1}{6}g_{\mu\nu}R\right)$ is
-the Schouten tensor. The original expression contains second derivatives of the Weyl tensor, which
-are expensive to compute. Writing them in terms of derivatives of $S_{\mu\nu}$ avoids this; the
-derivation is in the {doc}`documentation notebook <notebooks/documentation_mv_semi_class_grav>`.
-
 ### Working with the terms
 
 - `calcAtensor`, `calcBtensor` and `calcCtensor` return the sum and keep the individual terms
@@ -152,6 +145,99 @@ derivation is in the {doc}`documentation notebook <notebooks/documentation_mv_se
   contribution.
 - `nameplates="full"` (the default) names each term by its formula, as in the tables above. Any
   other value gives short labels such as $A^{(3)}[g, \varphi, \psi]$.
+
+## From the paper to the implementation
+
+The tensors in {cite:p}`MottolaVaulin2006`, Sec. III, contain derivatives of products, such as
+$\nabla_\mu\nabla_\nu[(\nabla\varphi)\cdot(\nabla\psi)]$, and derivatives of the Weyl tensor.
+Evaluating these directly would mean computing new covariant derivatives for every term. The code
+instead expands them, so that every term is a product of the quantities cached in `geom` and
+`mv_phi`. This section shows how the implemented terms follow from the paper's.
+
+### A-tensor: 13 terms in the paper, 20 in the code
+
+In {cite:p}`MottolaVaulin2006` the A-tensor reads
+
+$$
+\begin{aligned}
+A_{\mu\nu}[g;\varphi,\psi] = \;
+& -2\left(\nabla_{(\mu}\varphi\right)\left(\nabla_{\nu)}\Box\psi\right)
+  -2\left(\nabla_{(\mu}\Box\varphi\right)\left(\nabla_{\nu)}\psi\right) \\
+& +2g^{\rho\sigma}\nabla_\rho\left[(\nabla_\sigma\varphi)(\nabla_\mu\nabla_\nu\psi)\right]
+  +2g^{\rho\sigma}\nabla_\rho\left[(\nabla_\sigma\psi)(\nabla_\mu\nabla_\nu\varphi)\right] \\
+& -\tfrac{4}{3}\nabla_\mu\nabla_\nu\left[g^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\psi)\right]
+  +\tfrac{4}{3}R_{\mu\nu}\,g^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\psi) \\
+& -4R^\rho_{(\mu}\left(\nabla_{\nu)}\varphi\right)(\nabla_\rho\psi)
+  -4R^\rho_{(\mu}\left(\nabla_{\nu)}\psi\right)(\nabla_\rho\varphi)
+  +\tfrac{4}{3}R\left(\nabla_{(\mu}\varphi\right)\left(\nabla_{\nu)}\psi\right) \\
+& -g_{\mu\nu}\Box\varphi\,\Box\psi
+  +\tfrac{1}{3}g_{\mu\nu}\Box\left[g^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\psi)\right] \\
+& +2g_{\mu\nu}R^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\psi)
+  -\tfrac{2}{3}g_{\mu\nu}R\,g^{\rho\sigma}(\nabla_\rho\varphi)(\nabla_\sigma\psi).
+\end{aligned}
+$$
+
+Expanding the derivatives of products with the product rule turns the 3rd, 4th, 5th and 11th
+paper terms into several terms each:
+
+| paper term | implemented as |
+|---|---|
+| $A^{(1)}$, $A^{(2)}$ | `A1`, `A2` |
+| $A^{(3)} = 2g^{\rho\sigma}\nabla_\rho[(\nabla_\sigma\varphi)(\nabla_\mu\nabla_\nu\psi)]$ | `A3` + `A5` |
+| $A^{(4)}$ (same with $\varphi\leftrightarrow\psi$) | `A4` + `A6` |
+| $A^{(5)} = -\tfrac{4}{3}\nabla_\mu\nabla_\nu[(\nabla\varphi)\cdot(\nabla\psi)]$ | `A7` + `A8` + `A19` + `A20` |
+| $A^{(6)}$ … $A^{(10)}$ | `A9` … `A13` |
+| $A^{(11)} = \tfrac{1}{3}g_{\mu\nu}\Box[(\nabla\varphi)\cdot(\nabla\psi)]$ | `A14` + `A15` + `A18` |
+| $A^{(12)}$, $A^{(13)}$ | `A16`, `A17` |
+
+### B-tensor: implemented as in the paper
+
+The ten terms `B1` … `B10` are the terms of {cite:p}`MottolaVaulin2006` without any rewriting.
+
+### C-tensor: 2 terms in the paper, 5 in the code
+
+In {cite:p}`MottolaVaulin2006`, eq. (3.37), the C-tensor reads
+
+$$
+C_{\mu\nu}[g;\varphi] =
+-4\nabla_\alpha\nabla_\beta\left(C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\,\varphi\right)
+-2C_\mu{}^\rho{}_\nu{}^\sigma R_{\rho\sigma}\,\varphi .
+$$
+
+```{note}
+The second term in eq. (3.37) of {cite:p}`MottolaVaulin2006` contains a typo: it states the Ricci tensor twice.
+```
+
+The first term needs up to two derivatives of the Weyl tensor. The product rule gives
+
+$$
+\nabla_\alpha\nabla_\beta\left(C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\varphi\right) =
+\left(\nabla_\alpha\nabla_\beta C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\right)\varphi
++ 2\left(\nabla_\beta C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\right)\nabla_\alpha\varphi
++ C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\,\nabla_\alpha\nabla_\beta\varphi ,
+$$
+
+where the symmetry $C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha} = C_{(\mu}{}^{\alpha}{}_{\nu)}{}^{\beta}$ was used.
+In four dimensions the divergence of the Weyl tensor is fixed by the Schouten tensor
+$S_{\mu\nu} = \tfrac{1}{2}\left(R_{\mu\nu} - \tfrac{1}{6}g_{\mu\nu}R\right)$:
+
+$$
+\nabla_\beta C_{\mu}{}^{\beta}{}_{\nu}{}^{\alpha} = -2\nabla_{[\nu}S^{\alpha]}{}_{\mu},
+\qquad
+\nabla_\alpha\nabla_\beta C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}
+= -\nabla_\alpha\nabla_{(\mu}S_{\nu)}{}^{\alpha} + \Box S_{\mu\nu} .
+$$
+
+Derivatives of $S_{\mu\nu}$ are much cheaper than derivatives of the Weyl tensor. Inserting these
+relations gives the five implemented terms:
+
+| implemented term | origin |
+|---|---|
+| `C1` $= 4\varphi\,\nabla_\alpha\nabla_{(\mu}S_{\nu)}{}^{\alpha}$ | first part of $\left(\nabla\nabla C\right)\varphi$ |
+| `C2` $= -4\varphi\,\Box S_{\mu\nu}$ | second part of $\left(\nabla\nabla C\right)\varphi$ |
+| `C3` $= -8\left(\nabla_\beta C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\right)\nabla_\alpha\varphi = 8\left(S_{\alpha(\mu;\nu)} - S_{(\nu\mu);\alpha}\right)\nabla^\alpha\varphi$ | the $(\nabla C)(\nabla\varphi)$ term |
+| `C4` $= -4C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\,\nabla_\alpha\nabla_\beta\varphi$ | the $C\,(\nabla\nabla\varphi)$ term |
+| `C5` $= -2C_\mu{}^\rho{}_\nu{}^\sigma R_{\rho\sigma}\varphi$ | second term of (3.37) |
 
 ## Implementation details worth knowing
 
@@ -163,7 +249,7 @@ In notebooks and `.sage` files the preparser takes care of it.
 
 **Vanishing results.** When a quantity vanishes identically (for example $\Box\varphi = 0$ for a
 harmonic field), SageMath returns a shared, immutable zero that cannot be renamed. All naming
-therefore goes through the internal helper `rmvgrav._naming.named`, which names a mutable copy
+therefore goes through the internal helper `rmmvgrav._naming.named`, which names a mutable copy
 in that case.
 
 **Progress bars.** All long-running functions print a progress bar. Pass `verbose=False` to
@@ -187,8 +273,8 @@ minute.
 ## Package layout
 
 ```text
-src/rmvgrav/
-├── __init__.py          public API (from rmvgrav import *)
+src/rmmvgrav/
+├── __init__.py          public API (from rmmvgrav import *)
 ├── geometry.py          calculateGeometricStruct, calculateInvariants
 ├── vacuum.py            calculateMVstruct, paneitz4, dilatationCurrent
 ├── stress_tensors.py    calcATerms/calcAtensor, calcBTerms/calcBtensor, calcCTerms/calcCtensor

@@ -1,9 +1,9 @@
-"""RMVGrav: SageMath tools for the Mottola-Vaulin effective action of the
+"""RMMVgrav: SageMath tools for the Mottola-Vaulin effective action of the
 conformal anomaly (semi-classical gravity).
 
 Typical use inside a Sage session or notebook::
 
-    from rmvgrav import *
+    from rmmvgrav import *
 
     geom   = calculateGeometricStruct(g)
     cinva  = calculateInvariants(geom)

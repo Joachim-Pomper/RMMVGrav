@@ -18,7 +18,7 @@ def calculateMVstruct(geom, scalar_field, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``scalar_field`` -- a scalar field on the same manifold
       (``M.scalar_field(...)``); its ``latex_name`` is used to name derived objects
     - ``verbose`` -- boolean (default: ``True``); print a progress bar
@@ -42,7 +42,7 @@ def calculateMVstruct(geom, scalar_field, verbose=True):
 
     In Minkowski space `\Box` is the flat wave operator::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,x,y,z> = M.chart()
         sage: g = M.metric('g')
@@ -113,7 +113,7 @@ def paneitz4(geom, mv_f):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``mv_f`` -- dictionary returned by :func:`calculateMVstruct` for the field `f`
 
     OUTPUT:
@@ -125,7 +125,7 @@ def paneitz4(geom, mv_f):
     The constant and `\log(1 - 2m/r)` are static solutions of the homogeneous equation
     on Schwarzschild::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, paneitz4
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, paneitz4
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')
@@ -179,7 +179,7 @@ def dilatationCurrent(geom, mv_phi):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``mv_phi`` -- dictionary returned by :func:`calculateMVstruct`
 
     OUTPUT:
@@ -190,7 +190,7 @@ def dilatationCurrent(geom, mv_phi):
 
     Check `\nabla^\mu J_\mu = \Delta^4\varphi` for a static field on Schwarzschild::
 
-        sage: from rmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        sage: from rmmvgrav import (calculateGeometricStruct, calculateMVstruct,
         ....:                          paneitz4, dilatationCurrent)
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')

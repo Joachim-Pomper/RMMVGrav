@@ -12,8 +12,8 @@ EXAMPLES:
 
 Spatially flat FLRW in conformal time is conformally flat::
 
-    sage: from rmvgrav import calculateGeometricStruct, calculateInvariants
-    sage: from rmvgrav.exact_solutions import aiset_cf_gb, aiset_cf_r2
+    sage: from rmmvgrav import calculateGeometricStruct, calculateInvariants
+    sage: from rmmvgrav.exact_solutions import aiset_cf_gb, aiset_cf_r2
     sage: M = Manifold(4, 'M', structure='Lorentzian')
     sage: X.<t,x,y,z> = M.chart()
     sage: a = function('a')
@@ -43,7 +43,7 @@ def aiset_cf_gb(geom, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``verbose`` -- unused
 
     OUTPUT:
@@ -73,9 +73,9 @@ def aiset_cf_r2(geom, cinva, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``cinva`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateInvariants` (for `\Box R`)
+      :func:`~rmmvgrav.geometry.calculateInvariants` (for `\Box R`)
     - ``verbose`` -- unused
 
     OUTPUT:

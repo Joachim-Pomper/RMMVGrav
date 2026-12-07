@@ -12,7 +12,7 @@ def named(obj, latex_name):
 
     EXAMPLES::
 
-        sage: from rmvgrav._naming import named
+        sage: from rmmvgrav._naming import named
         sage: M = Manifold(2, 'M')
         sage: X.<x,y> = M.chart()
         sage: zero = M.zero_scalar_field()

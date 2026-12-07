@@ -29,7 +29,7 @@ These statements are checked in ``tests/test_schwarzschild.py`` and in the noteb
 
 EXAMPLES::
 
-    sage: from rmvgrav.exact_solutions import phi_ss_h, dphi_ss_h
+    sage: from rmmvgrav.exact_solutions import phi_ss_h, dphi_ss_h
     sage: r, r_s = var('r r_s')
     sage: phi_ss_h(r, r_s)
     log(-r_s/r + 1)

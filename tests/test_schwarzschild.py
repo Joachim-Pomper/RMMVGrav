@@ -4,8 +4,8 @@
 import pytest
 from sage.all import SR, Integer, diff, latex, matrix
 
-from rmvgrav import calcBtensor, calculateMVstruct, paneitz4
-from rmvgrav.exact_solutions import (
+from rmmvgrav import calcBtensor, calculateMVstruct, paneitz4
+from rmmvgrav.exact_solutions import (
     dphi_ss_8, dphi_ss_h, dphi_ss_i, dphi_ss_q,
     phi_ss_8, phi_ss_h, phi_ss_i, phi_ss_q,
 )

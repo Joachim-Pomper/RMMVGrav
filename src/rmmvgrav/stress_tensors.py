@@ -16,15 +16,15 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
     The terms are those of Mottola & Vaulin, Phys. Rev. D 74, 064004 (2006), Sec. III,
     rewritten with the product rule into 20 terms that are cheaper to evaluate. The
-    explicit list is given in the documentation notebook and on the
-    "Implementation" page of the documentation.
+    explicit list, and how it follows from the paper, is given on the
+    "How the code works" page of the documentation.
 
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``mv_phi``, ``mv_psi`` -- dictionaries returned by
-      :func:`~rmvgrav.vacuum.calculateMVstruct` for the two fields
+      :func:`~rmmvgrav.vacuum.calculateMVstruct` for the two fields
 
     - ``indices`` -- list of integers (default: all terms); compute only these terms
     - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
@@ -39,7 +39,7 @@ def calcATerms(geom, mv_phi, mv_psi, indices = list(range(1,21)), nameplates = "
 
     EXAMPLES::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcATerms
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcATerms
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')
@@ -340,9 +340,9 @@ def calcAtensor(geom, mv_phi, mv_psi, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
     - ``mv_phi``, ``mv_psi`` -- dictionaries returned by
-      :func:`~rmvgrav.vacuum.calculateMVstruct`; pass the same dictionary twice
+      :func:`~rmmvgrav.vacuum.calculateMVstruct`; pass the same dictionary twice
       for `A[g;\varphi,\varphi]`
     - ``verbose`` -- boolean (default: ``True``); print progress bars
 
@@ -353,7 +353,7 @@ def calcAtensor(geom, mv_phi, mv_psi, verbose=True):
 
     EXAMPLES::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcAtensor
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcAtensor
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')
@@ -402,8 +402,8 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full", v
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
-    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
 
     - ``indices`` -- list of integers (default: all terms); compute only these terms
     - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
@@ -418,7 +418,7 @@ def calcBTerms(geom, mv_phi, indices = list(range(1,11)), nameplates = "full", v
 
     EXAMPLES::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcBTerms
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcBTerms
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')
@@ -595,8 +595,8 @@ def calcBtensor(geom, mv_phi, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
-    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
     - ``verbose`` -- boolean (default: ``True``); print progress bars
 
     OUTPUT:
@@ -606,7 +606,7 @@ def calcBtensor(geom, mv_phi, verbose=True):
 
     EXAMPLES::
 
-        sage: from rmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        sage: from rmmvgrav import (calculateGeometricStruct, calculateMVstruct,
         ....:                          calcBtensor, paneitz4)
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
@@ -648,13 +648,14 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full", ve
 
     The two terms of Mottola & Vaulin (2006), eq. (3.37), are rewritten in terms of
     the Schouten tensor `S_{\mu\nu} = \tfrac{1}{2}(R_{\mu\nu} - \tfrac{1}{6}g_{\mu\nu}R)`
-    to avoid differentiating the Weyl tensor; see the documentation notebook.
+    to avoid differentiating the Weyl tensor; see the "How the code works" page of
+    the documentation.
 
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
-    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
 
     - ``indices`` -- list of integers (default: all terms); compute only these terms
     - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
@@ -671,7 +672,7 @@ def calcCTerms(geom, mv_phi, indices = list(range(1,6)), nameplates = "full", ve
 
     The Weyl tensor vanishes in conformally flat spacetimes, and with it `C^{(4)}`::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcCTerms
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcCTerms
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,x,y,z> = M.chart()
         sage: a = function('a')
@@ -802,8 +803,8 @@ def calcCtensor(geom, mv_phi, verbose=True):
     INPUT:
 
     - ``geom`` -- dictionary returned by
-      :func:`~rmvgrav.geometry.calculateGeometricStruct`
-    - ``mv_phi`` -- dictionary returned by :func:`~rmvgrav.vacuum.calculateMVstruct`
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
     - ``verbose`` -- boolean (default: ``True``); print progress bars
 
     OUTPUT:
@@ -813,7 +814,7 @@ def calcCtensor(geom, mv_phi, verbose=True):
 
     EXAMPLES::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateMVstruct, calcCtensor
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcCtensor
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')

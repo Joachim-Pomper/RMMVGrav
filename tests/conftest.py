@@ -7,7 +7,7 @@ written as ``Integer(1)/3`` and powers as ``**``.
 import pytest
 from sage.all import Manifold, assume, forget, function, sin, var
 
-from rmvgrav import (
+from rmmvgrav import (
     calculateGeometricStruct,
     calculateInvariants,
     calculateMVstruct,

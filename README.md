@@ -1,4 +1,4 @@
-# RMVGrav
+# RMMVgrav
 
 SageMath tools for semi-classical gravity with the Mottola–Vaulin effective action
 of the conformal anomaly: curvature invariants, the Paneitz operator, and the
@@ -24,8 +24,8 @@ pip install -e ".[test]"
 ## Usage
 
 ```python
-from rmvgrav import *
-from rmvgrav.exact_solutions import phi_ss_h, phi_ss_i
+from rmmvgrav import *
+from rmmvgrav.exact_solutions import phi_ss_h, phi_ss_i
 
 geom   = calculateGeometricStruct(g)          # g: a Lorentzian metric on a Sage manifold
 cinva  = calculateInvariants(geom)            # C^2, Gauss-Bonnet E, Box R
@@ -42,5 +42,5 @@ checks against the paper.
 conda activate sage
 pytest -m "not slow"   # quick checks
 pytest                 # everything, including the comparison with the paper (several minutes)
-sage -t --force-lib src/rmvgrav/   # docstring examples
+sage -t --force-lib src/rmmvgrav/   # docstring examples
 ```

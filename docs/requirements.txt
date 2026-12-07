@@ -1,3 +1,4 @@
 sphinx>=8
 myst-nb>=1.1
 furo
+sphinxcontrib-bibtex>=2.6

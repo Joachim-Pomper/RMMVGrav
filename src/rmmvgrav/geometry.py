@@ -32,7 +32,7 @@ def calculateGeometricStruct(g, verbose=True):
 
     Schwarzschild spacetime::
 
-        sage: from rmvgrav import calculateGeometricStruct
+        sage: from rmmvgrav import calculateGeometricStruct
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')
@@ -106,7 +106,7 @@ def calculateInvariants(geom, verbose=True):
 
     On Schwarzschild, `C^2 = E = 48 m^2/r^6` and `\Box R = 0`::
 
-        sage: from rmvgrav import calculateGeometricStruct, calculateInvariants
+        sage: from rmmvgrav import calculateGeometricStruct, calculateInvariants
         sage: M = Manifold(4, 'M', structure='Lorentzian')
         sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
         sage: m = var('m')

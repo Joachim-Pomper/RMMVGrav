@@ -1,13 +1,13 @@
 # Physics background
 
 This page summarises the theory that the package implements and, at each step, names the
-function that computes the corresponding object. The full derivations are in reference [1]
-(Sec. III); the {doc}`documentation notebook <notebooks/documentation_mv_semi_class_grav>`
-lists every implemented formula.
+function that computes the corresponding object. The full derivations are in
+{cite:t}`MottolaVaulin2006` (Sec. III); the page {doc}`implementation` lists every implemented formula and shows how it
+follows from the paper.
 
 ## Conventions
 
-- Spacetime is 4-dimensional with signature $(-,+,+,+)$, as in [1]. All notebooks and tests use
+- Spacetime is 4-dimensional with signature $(-,+,+,+)$, as in {cite:p}`MottolaVaulin2006`. All notebooks and tests use
   this signature.
 - Curvature conventions are those of SageMath (the same as Misner–Thorne–Wheeler and Wald):
   the Ricci tensor is $R_{\mu\nu} = R^{\rho}{}_{\mu\rho\nu}$, and the 2-sphere has $R > 0$.
@@ -33,7 +33,8 @@ E   &= R_{\alpha\beta\gamma\delta}R^{\alpha\beta\gamma\delta} - 4R_{\alpha\beta}
 $$
 
 The constants $b$ and $b'$ are fixed by the number of massless fields. For $N_S$ conformal
-scalars, $N_F$ Dirac fermions and $N_V$ vector fields (with $\hbar = 1$),
+scalars, $N_F$ Dirac fermions and $N_V$ vector fields (with $\hbar = 1$), the free-field values
+are {cite:p}`Duff1977`
 
 $$
 b = \frac{N_S + 6N_F + 12N_V}{120(4\pi)^2}, \qquad
@@ -46,7 +47,7 @@ them yourself (see below).
 
 ## Auxiliary fields and their equations of motion
 
-The effective action that produces this anomaly is non-local. It becomes local by introducing two
+The effective action that produces this anomaly is non-local {cite:p}`Riegert:1984kt,Mazur:2001aa`. It becomes local by introducing two
 auxiliary scalar fields, $\varphi$ and $\psi$ (sometimes called *conformalons*). They obey
 fourth-order equations built from the conformally invariant Paneitz (Riegert) operator
 
@@ -62,13 +63,12 @@ $$
 \Delta^4\psi = \tfrac{1}{2}C^2 .
 $$
 
-In the variant of the theory in [2] only one auxiliary field $\varphi$ is needed and the whole
+In the variant of the theory in {cite:p}`Mottola2017` only one auxiliary field $\varphi$ is needed and the whole
 anomaly appears as its source,
 $\Delta^4\varphi = \tfrac{1}{2}\left(E - \tfrac{2}{3}\Box R\right) + \tfrac{b}{2b'}C^2$.
 
 Because these equations are of fourth order, their solutions carry four integration "constants"
-(functions, in general). They encode the choice of quantum state, which is why the package keeps
-$\varphi$ and $\psi$ as general fields that you specify.
+(functions, in general). The package keeps $\varphi$ and $\psi$ as general fields that you specify, each corresponding to one of the two non-trivial co-cycles of the Weyl group.
 
 **In the code:**
 
@@ -81,12 +81,12 @@ $\varphi$ and $\psi$ as general fields that you specify.
   $\nabla^\mu J_\mu = \Delta^4\varphi$.
 
 On Schwarzschild the static solutions are known in closed form; see
-{mod}`rmvgrav.exact_solutions.schwarzschild`.
+{mod}`rmmvgrav.exact_solutions.schwarzschild`.
 
 ## The stress-energy tensor
 
 Varying the local action with respect to the metric gives the anomaly-induced stress-energy tensor.
-It is a sum of three building-block tensors, $A$, $B$ and $C$, defined in [1], Sec. III:
+It is a sum of three building-block tensors, $A$, $B$ and $C$, defined in {cite:p}`MottolaVaulin2006`, Sec. III:
 
 $$
 T_{\mu\nu}[g;\varphi,\psi] =
@@ -94,7 +94,7 @@ T_{\mu\nu}[g;\varphi,\psi] =
   + b\,A_{\mu\nu}[g;\varphi,\psi] + b\,B_{\mu\nu}[g;\psi] + b\,C_{\mu\nu}[g;\varphi].
 $$
 
-In the one-field theory of [2] it is
+In the one-field theory of {cite:p}`Mottola2017` it is
 $T_{\mu\nu}[g;\varphi] = \tfrac{b'}{2}A_{\mu\nu}[g;\varphi,\varphi] + b'B_{\mu\nu}[g;\varphi] + b\,C_{\mu\nu}[g;\varphi]$.
 
 The two parts have a simple structure: $A$ is quadratic in the auxiliary fields, while $B$ and
@@ -102,7 +102,7 @@ $C$ are linear in them.
 
 **In the code:** `calcAtensor(geom, mv_phi, mv_psi)`, `calcBtensor(geom, mv_phi)` and
 `calcCtensor(geom, mv_phi)` return $A_{\mu\nu}$, $B_{\mu\nu}$ and $C_{\mu\nu}$ with both indices down.
-You then combine them with your own symbols for $b$ and $b'$, as shown in the {doc}`tutorial`.
+You then combine them with your own symbols for $b$ and $b'$, as shown in the {doc}`notebooks/tutorial`.
 
 ## Identities: how the pieces fit together
 
@@ -140,3 +140,4 @@ general static, spherically symmetric spacetime (`tests/test_paper_consistency.p
 | $C_{\mu\nu}[g;\varphi]$ | `calcCtensor(geom, mv_phi)` | tensor field, terms in `.parts` |
 
 The dictionaries are described in detail on the {doc}`implementation` page.
+

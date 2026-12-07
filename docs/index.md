@@ -1,7 +1,8 @@
-# RMVGrav
+# RMMVgrav
 
-**RMVGrav** is a [SageMath](https://www.sagemath.org) package for symbolic calculations in
-the semi-classical effective theory of gravity of Riegert, Mottola and Vaulin. In this theory
+**RMMVgrav** is a [SageMath](https://www.sagemath.org) package for symbolic calculations in
+the semi-classical effective theory of gravity of Riegert, Mazur, Mottola and Vaulin
+{cite:p}`MottolaVaulin2006,Mottola2017,Mazur:2001aa,Riegert:1984kt`. In this theory
 the quantum trace anomaly is described by local auxiliary scalar fields, and the package
 computes their stress-energy tensor on any spacetime you can write down in
 [SageManifolds](https://sagemanifolds.obspm.fr).
@@ -28,20 +29,11 @@ Given a metric $g_{\mu\nu}$ and the auxiliary fields $\varphi$, $\psi$, the pack
 |---|---|
 | install the package | {doc}`installation` |
 | understand the physics and how it maps onto the code | {doc}`theory` |
-| run a first calculation, step by step | {doc}`tutorial` |
+| run a first calculation, step by step | {doc}`notebooks/tutorial` |
 | understand how the code is organised and why | {doc}`implementation` |
 | look up a function | {doc}`api` |
 | see full calculations, including the checks against the paper | {doc}`notebooks` |
 | run the tests or work on the code | {doc}`developing` |
-
-## References
-
-1. E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
-   Phys. Rev. D **74**, 064004 (2006),
-   [doi:10.1103/PhysRevD.74.064004](https://doi.org/10.1103/PhysRevD.74.064004).
-2. E. Mottola, *Scalar gravitational waves in the effective theory of gravity*,
-   JHEP **07** (2017) 043,
-   [doi:10.1007/JHEP07(2017)043](https://doi.org/10.1007/JHEP07(2017)043).
 
 ```{toctree}
 :hidden:
@@ -49,9 +41,10 @@ Given a metric $g_{\mu\nu}$ and the auxiliary fields $\varphi$, $\psi$, the pack
 
 installation
 theory
-tutorial
+notebooks/tutorial
 implementation
 api
 notebooks
 developing
+references
 ```

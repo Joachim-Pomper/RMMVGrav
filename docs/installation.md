@@ -1,6 +1,6 @@
 # Installation
 
-RMVGrav is a pure-Python package that runs **inside SageMath**. You therefore need a working
+RMMVgrav is a pure-Python package that runs **inside SageMath**. You therefore need a working
 SageMath installation first; the package itself is then installed into Sage's Python.
 
 ## 1. Get SageMath
@@ -16,7 +16,7 @@ conda activate sage
 Other options (binary installers, building from source, Windows via WSL) are described in the
 [SageMath installation guide](https://doc.sagemath.org/html/en/installation/).
 
-## 2. Install RMVGrav
+## 2. Install RMMVgrav
 
 Clone the repository and install it in *editable* mode, so that changes to the source code take
 effect without reinstalling:
@@ -36,24 +36,12 @@ it. Make sure you run `pip` from the environment that contains Sage.
 ## 3. Check the installation
 
 ```bash
-python -c "import rmvgrav; print(rmvgrav.__version__)"
+python -c "import rmmvgrav; print(rmmvgrav.__version__)"
 ```
 
 In a Sage session or a Jupyter notebook using the *SageMath* kernel:
 
 ```python
-from rmvgrav import *
-from rmvgrav.exact_solutions import *
+from rmmvgrav import *
+from rmmvgrav.exact_solutions import *
 ```
-
-```{note}
-Older notebooks loaded the code with `load("../src/rmv_grav.sage")`. This file no longer
-exists; replace that line by the imports above.
-```
-
-## Jupyter
-
-Sage installs a Jupyter kernel named after its version, for example **SageMath 10.7**. Start Jupyter
-from the activated environment (`jupyter lab` or `jupyter notebook`) and select that kernel. The
-notebooks in `docs/notebooks/` must be run with it, because they use Sage syntax such as
-`X.<t,r,th,ph> = M.chart(...)`.

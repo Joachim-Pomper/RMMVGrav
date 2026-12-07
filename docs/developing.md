@@ -2,22 +2,22 @@
 
 ## Running the tests
 
-The tests need SageMath; run them from the environment with Sage and RMVGrav installed
+The tests need SageMath; run them from the environment with Sage and RMMVgrav installed
 (see {doc}`installation`).
 
 ```bash
 pytest -m "not slow"           # ~20 s: Schwarzschild solutions, regression tests
-pytest                         # + ~5 min: traces, conservation laws, comparison with [1]
-sage -t --force-lib src/rmvgrav/    # the examples in the docstrings (~2 min)
+pytest                         # + ~5 min: traces, conservation laws, comparison with the paper
+sage -t --force-lib src/rmmvgrav/    # the examples in the docstrings (~2 min)
 ```
 
 | File | What it checks |
 |---|---|
 | `tests/test_schwarzschild.py` | Curvature invariants of Schwarzschild; the exact static solutions solve the auxiliary-field equation; the explicit derivatives; the Wronskian of the fundamental system; fields with vanishing derivatives. |
-| `tests/test_paper_consistency.py` (slow) | Traces and divergences of $A$, $B$ and $C$ on a general static, spherically symmetric metric; components of the E-tensor against [1]. |
+| `tests/test_paper_consistency.py` (slow) | Traces and divergences of $A$, $B$ and $C$ on a general static, spherically symmetric metric; components of the E-tensor against {cite:p}`MottolaVaulin2006`. |
 | docstrings (`sage -t`) | Every example shown in the {doc}`api`. |
 
-The F-tensor comparison with [1] is not part of the tests: it differs from the paper by a term
+The F-tensor comparison with {cite:p}`MottolaVaulin2006` is not part of the tests: it differs from the paper by a term
 that is most likely a typo in the paper (see the
 {doc}`consistency notebook <notebooks/consistency_checks_with_paper>`).
 
@@ -28,7 +28,7 @@ that is most likely a typo in the paper (see the
   and import what you need from `sage.all`.
 - Give new long-running functions a `verbose=True` argument and use `DiscreteProgressBar(...,
   enabled=verbose)`.
-- Name results through `rmvgrav._naming.named(obj, latex_name)`, not `obj.set_name(...)` (see
+- Name results through `rmmvgrav._naming.named(obj, latex_name)`, not `obj.set_name(...)` (see
   {doc}`implementation`).
 - Add an `EXAMPLES::` block to the docstring of every public function; it appears in the
   {doc}`api` and is tested by `sage -t`.
@@ -50,6 +50,8 @@ Then open `docs/_build/html/index.html` in a browser.
 - The notebooks live in `docs/notebooks/` and are shown **with their saved outputs**;
   they are not re-executed. Save a notebook *after running it* before committing, otherwise its
   page will show no output.
+- The {doc}`notebooks/tutorial` is a notebook too, `docs/notebooks/tutorial.ipynb`. After changing it, run it with the
+  SageMath kernel (*Restart & Run All*) and save it, so the page shows the new outputs.
 - To publish a new notebook, add it to the table and the `toctree` in `docs/notebooks.md`.
 
 ## Publishing on GitHub Pages
