@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "RMMVgrav"
 version = "0.1.0"
-description = "SageMath tools for the Mottola-Vaulin effective action of the conformal anomaly"
+description = "SageMath tools for the Riegert-Mazur-Mottola-Vaulin effective action of the conformal anomaly"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Joachim Pomper" }]
