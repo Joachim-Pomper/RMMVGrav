@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Analytic results for specific backgrounds."""
 
 from .conformally_flat import aiset_cf_gb, aiset_cf_r2

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Shared backgrounds for the test-suite.
 
 The tests run as plain Python (no Sage preparser), so integer fractions must be

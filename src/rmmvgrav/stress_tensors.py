@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """The A-, B- and C-tensors entering the Mottola-Vaulin vacuum stress-energy tensor.
 
 Reference: E. Mottola, R. Vaulin, Phys. Rev. D 74, 064004 (2006).

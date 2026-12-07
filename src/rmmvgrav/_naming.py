@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Internal helper for attaching LaTeX names to SageMath objects."""
 
 

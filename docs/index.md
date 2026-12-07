@@ -35,6 +35,12 @@ Given a metric $g_{\mu\nu}$ and the auxiliary fields $\varphi$, $\psi$, the pack
 | see full calculations, including the checks against the paper | {doc}`notebooks` |
 | run the tests or work on the code | {doc}`developing` |
 
+## License
+
+Copyright © 2026 Joachim Pomper. RMMVgrav, including this documentation and the notebooks, is
+released under the [MIT License](https://opensource.org/license/mit); see the `LICENSE` file in
+the repository for the full text.
+
 ```{toctree}
 :hidden:
 :maxdepth: 2

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """A minimal text progress bar used by the long-running tensor calculations."""
 
 

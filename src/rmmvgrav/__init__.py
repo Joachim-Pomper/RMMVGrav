@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """RMMVgrav: SageMath tools for the Mottola-Vaulin effective action of the
 conformal anomaly (semi-classical gravity).
 

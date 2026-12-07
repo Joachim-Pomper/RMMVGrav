@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +9,8 @@ description = "SageMath tools for the Mottola-Vaulin effective action of the con
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Joachim Pomper" }]
+license = "MIT"
+license-files = ["LICENSE"]
 # SageMath itself is a prerequisite: install this package into the Python of an
 # existing Sage installation (e.g. a conda env with `sage`). It is not listed as a
 # dependency because pip cannot install the monolithic SageMath distribution.

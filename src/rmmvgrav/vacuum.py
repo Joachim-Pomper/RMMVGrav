@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Derivatives of the auxiliary (conformalon) scalar fields, the Paneitz operator
 and the dilatation current."""
 

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 r"""
 Local curvature tensors that give the anomaly-induced stress-energy tensor
 ("aiset") on conformally flat spacetimes.

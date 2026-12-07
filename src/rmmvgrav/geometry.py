@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Geometric quantities derived from a metric: connection, curvature and the
 dimension-four curvature invariants."""
 

@@ -44,3 +44,10 @@ pytest -m "not slow"   # quick checks
 pytest                 # everything, including the comparison with the paper (several minutes)
 sage -t --force-lib src/rmmvgrav/   # docstring examples
 ```
+
+## License
+
+Copyright (c) 2026 Joachim Pomper
+
+RMMVgrav is released under the [MIT License](LICENSE). The license covers the whole
+repository: the package, the tests, the documentation and the notebooks.

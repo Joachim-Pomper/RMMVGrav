@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 r"""
 Analytic static solutions of the conformalon equation on Schwarzschild.
 

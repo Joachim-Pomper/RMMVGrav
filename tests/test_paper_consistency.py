@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """Traces, conservation laws and the E-tensor of Mottola & Vaulin,
 Phys. Rev. D 74, 064004 (2006), on a static spherically symmetric background
 (mirrors docs/notebooks/consistency_checks_with_paper.ipynb).

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Joachim Pomper
+# SPDX-License-Identifier: MIT
 """The analytic solutions of the conformalon equation on Schwarzschild
 (mirrors docs/notebooks/exact_solutions_schwarzschild.ipynb)."""
 
