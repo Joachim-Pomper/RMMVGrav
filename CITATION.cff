@@ -6,6 +6,7 @@ authors:
   - family-names: Pomper
     given-names: Joachim
 version: 0.1.0
+date-released: 2026-12-08
 license: MIT
 repository-code: "https://github.com/Joachim-Pomper/RMMVGrav"
 url: "https://joachim-pomper.github.io/RMMVGrav/"
@@ -17,7 +18,9 @@ abstract: >-
   curvature invariants of the trace anomaly, the fourth-order conformal
   (Paneitz) operator and its dilatation current, and the anomaly-induced
   stress-energy tensor; it also provides analytic solutions of the
-  auxiliary-field equations on Schwarzschild.
+  auxiliary-field equations on Schwarzschild and the local anomaly-induced
+  stress-energy tensor of the state conformal to the Minkowski vacuum on
+  conformally flat spacetimes.
 keywords:
   - SageMath
   - trace anomaly

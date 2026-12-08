@@ -1,11 +1,11 @@
 # RMMVgrav
 
-SageMath tools for semi-classical gravity with the Mottola–Vaulin effective action
-of the conformal anomaly: curvature invariants, the Paneitz operator, and the
+SageMath tools for semi-classical gravity with the Riegert–Mazur–Mottola–Vaulin
+effective action of the conformal anomaly: curvature invariants, the Paneitz operator, and the
 A-, B- and C-tensors of the anomaly-induced stress-energy tensor, plus analytic
 solutions on Schwarzschild and conformally flat backgrounds.
 
-Reference: E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
+Main reference: E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
 Phys. Rev. D 74, 064004 (2006).
 
 **Documentation:** <https://joachim-pomper.github.io/RMMVGrav/>, covering the physics background,
