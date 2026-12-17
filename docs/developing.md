@@ -2,7 +2,7 @@
 
 ## Running the tests
 
-The tests need SageMath; run them from the environment with Sage and RMMVgrav installed
+The tests need SageMath; run them from the environment with Sage and RMMVGrav installed
 (see {doc}`installation`).
 
 ```bash

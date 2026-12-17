@@ -23,7 +23,7 @@ The examples in the docstrings are tested with `sage -t` (see {doc}`developing`)
    :members:
 ```
 
-## The A-, B- and C-tensors
+## The A-, B-, C- and D-tensors
 
 ```{eval-rst}
 .. automodule:: rmmvgrav.stress_tensors

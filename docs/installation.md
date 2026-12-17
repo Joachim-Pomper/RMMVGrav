@@ -1,6 +1,6 @@
 # Installation
 
-RMMVgrav is a pure-Python package that runs **inside SageMath**. You therefore need a working
+RMMVGrav is a pure-Python package that runs **inside SageMath**. You therefore need a working
 SageMath installation first; the package itself is then installed into Sage's Python.
 
 ## 1. Get SageMath
@@ -16,7 +16,7 @@ conda activate sage
 Other options (binary installers, building from source, Windows via WSL) are described in the
 [SageMath installation guide](https://doc.sagemath.org/html/en/installation/).
 
-## 2. Install RMMVgrav
+## 2. Install RMMVGrav
 
 Clone the repository and install it in *editable* mode, so that changes to the source code take
 effect without reinstalling:

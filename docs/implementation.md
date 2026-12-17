@@ -2,7 +2,7 @@
 
 This page is for readers who want to follow the source code: how the calculation is organised,
 what the intermediate dictionaries contain, the index conventions, and the implementation
-choices that make the code differ from the formulas in the paper {cite:t}`MottolaVaulin2006`.
+choices that make the code differ from the formulas in the papers {cite:p}`MottolaVaulin2006,Mottola:2026emf`.
 
 ## The pipeline
 
@@ -15,7 +15,7 @@ metric g ──► calculateGeometricStruct ──► geom ──► calculateIn
 scalar field φ ──► calculateMVstruct(geom, φ) ──► mv_phi
 scalar field ψ ──► calculateMVstruct(geom, ψ) ──► mv_psi
                                            │
-              paneitz4 / dilatationCurrent / calcAtensor / calcBtensor / calcCtensor
+              paneitz4 / dilatationCurrent / currentK / calcAtensor / calcBtensor / calcCtensor / calcDtensor
 ```
 
 Computing covariant derivatives is by far the most expensive part of the calculation. The
@@ -44,7 +44,7 @@ derivatives of each field are computed **once** and reused by every tensor term.
 
 ### `mv_phi`: returned by `calculateMVstruct(geom, phi)`
 
-The name refers to Mottola–Vaulin {cite:t}`MottolaVaulin2006`. All tensors have their indices **down**.
+The name refers to {cite:t}`MottolaVaulin2006`. All tensors have their indices **down**.
 
 | key | object |
 |---|---|
@@ -80,9 +80,9 @@ The source code uses the index notation of SageManifolds. Three rules are enough
 
 ## The implemented terms
 
-Each tensor is computed as a sum of terms. These are the expressions of {cite:p}`MottolaVaulin2006`, but several terms
+Each tensor is computed as a sum of terms. $A$, $B$ and $C$ are the expressions of {cite:p}`MottolaVaulin2006`, but several terms
 were split or rewritten (product rule, contracted Bianchi identity) so that only the cached
-derivatives are needed. Each term is computed in its own block, `if i in indices:`, in
+derivatives are needed. $D$ is the expression of {cite:p}`Mottola:2026emf`. Each term is computed in its own block, `if i in indices:`, in
 [`stress_tensors.py`](https://github.com/Joachim-Pomper/RMMVGrav/blob/main/src/rmmvgrav/stress_tensors.py).
 The tables show the LaTeX label the code attaches to each term, which is the formula it implements.
 
@@ -136,19 +136,44 @@ The tables show the LaTeX label the code attaches to each term, which is the for
 | `C4` | $-4 C_{(\mu\;\;\nu)}^{\;\;\beta\;\;\alpha}\left(\nabla_\alpha \nabla_\beta\varphi\right)$ |
 | `C5` | $-2 C_{\mu\;\,\nu}^{\;\,\rho\;\,\sigma} R_{\rho\sigma}\varphi$ |
 
+### D-tensor (`calcDTerms`)
+
+Terms `D1`–`D5` are linear in $\varphi$, `D6`–`D13` quadratic, `D14`–`D16` cubic, and `D17`–`D18` quartic.
+
+| term | implemented expression |
+|---|---|
+| `D1` | $\frac{2}{3}\nabla_\mu\nabla_\nu\square \varphi$ |
+| `D2` | $-\frac{2}{3}g_{\mu\nu}\square^2 \varphi$ |
+| `D3` | $-\frac{2}{3}R_{\mu\nu}\square \varphi$ |
+| `D4` | $\frac{2}{3}\left(\nabla_{(\mu}R\right)\left(\nabla_{\nu)}\varphi\right)$ |
+| `D5` | $-\frac{1}{3}g_{\mu\nu}\left(\nabla^\rho R\right)\nabla_\rho \varphi$ |
+| `D6` | $2\left(\nabla_{(\mu}\square \varphi\right)\left(\nabla_{\nu)}\varphi\right)$ |
+| `D7` | $-\frac{1}{3}\nabla_\mu\nabla_\nu(\nabla \varphi)^2$ |
+| `D8` | $\frac{1}{3}R_{\mu\nu}(\nabla \varphi)^2$ |
+| `D9` | $\frac{1}{3}R\,\nabla_\mu \varphi\nabla_\nu \varphi$ |
+| `D10` | $-\frac{1}{2}g_{\mu\nu}(\square \varphi)^2$ |
+| `D11` | $-g_{\mu\nu}\left(\nabla^\rho\square \varphi\right)\nabla_\rho \varphi$ |
+| `D12` | $\frac{1}{3}g_{\mu\nu}\square(\nabla \varphi)^2$ |
+| `D13` | $-\frac{1}{6}g_{\mu\nu}R(\nabla \varphi)^2$ |
+| `D14` | $\square \varphi\,\nabla_\mu \varphi\nabla_\nu \varphi$ |
+| `D15` | $-\left(\nabla_{(\mu}(\nabla \varphi)^2\right)\nabla_{\nu)}\varphi$ |
+| `D16` | $\frac{1}{2}g_{\mu\nu}\left(\nabla^\rho(\nabla \varphi)^2\right)\nabla_\rho \varphi$ |
+| `D17` | $-\frac{1}{2}(\nabla \varphi)^2\nabla_\mu \varphi\nabla_\nu \varphi$ |
+| `D18` | $\frac{1}{8}g_{\mu\nu}\left((\nabla \varphi)^2\right)^2$ |
+
 ### Working with the terms
 
-- `calcAtensor`, `calcBtensor` and `calcCtensor` return the sum and keep the individual terms
+- `calcAtensor`, `calcBtensor`, `calcCtensor` and `calcDtensor` return the sum and keep the individual terms
   in the attribute `.parts`, e.g. `A.parts["A3"]`.
-- `calcATerms`, `calcBTerms` and `calcCTerms` return only the dictionary of terms. Use
+- `calcATerms`, `calcBTerms`, `calcCTerms` and `calcDTerms` return only the dictionary of terms. Use
   `indices=[...]` to compute a subset, which is useful when you are interested in one particular
   contribution.
 - `nameplates="full"` (the default) names each term by its formula, as in the tables above. Any
   other value gives short labels such as $A^{(3)}[g, \varphi, \psi]$.
 
-## From the paper to the implementation
+## From the papers to the implementation
 
-The tensors in {cite:p}`MottolaVaulin2006`, Sec. III, contain derivatives of products, such as
+The A-, B- and C-tensors in {cite:p}`MottolaVaulin2006`, Sec. III, contain derivatives of products, such as
 $\nabla_\mu\nabla_\nu[(\nabla\varphi)\cdot(\nabla\psi)]$, and derivatives of the Weyl tensor.
 Evaluating these directly would mean computing new covariant derivatives for every term. The code
 instead expands them, so that every term is a product of the quantities cached in `geom` and
@@ -239,6 +264,20 @@ relations gives the five implemented terms:
 | `C4` $= -4C_{(\mu}{}^{\beta}{}_{\nu)}{}^{\alpha}\,\nabla_\alpha\nabla_\beta\varphi$ | the $C\,(\nabla\nabla\varphi)$ term |
 | `C5` $= -2C_\mu{}^\rho{}_\nu{}^\sigma R_{\rho\sigma}\varphi$ | second term of (3.37) |
 
+### D-tensor: implemented as in the paper
+
+The 18 terms `D1` … `D18` are the terms of {cite:p}`Mottola:2026emf`, eq. (99), in the same order and without any
+rewriting. They contain derivatives of $(\nabla\varphi)^2$ and of $R$, which are not cached in `mv_phi` or
+`geom`; `calcDTerms` computes them once at the start, whichever `indices` you request.
+
+```{note}
+The first quartic term in eq. (99) of {cite:p}`Mottola:2026emf` appears to contain a typo: it is printed as
+$-\tfrac{1}{2}(\Box\varphi)^2\,\nabla_\mu\varphi\nabla_\nu\varphi$. Varying
+$\tfrac{1}{4}\left[(\nabla\varphi)^2\right]^2$ gives
+$-\tfrac{1}{2}(\nabla\varphi)^2\,\nabla_\mu\varphi\nabla_\nu\varphi$, which is what `D17` implements. Only this form
+has four derivatives like all the other terms, and only this form reproduces the trace in eq. (102) of the same paper.
+```
+
 ## Implementation details worth knowing
 
 **Exact rational coefficients.** The package is written in plain Python (`.py`), not as
@@ -276,8 +315,9 @@ minute.
 src/rmmvgrav/
 ├── __init__.py          public API (from rmmvgrav import *)
 ├── geometry.py          calculateGeometricStruct, calculateInvariants
-├── vacuum.py            calculateMVstruct, paneitz4, dilatationCurrent
-├── stress_tensors.py    calcATerms/calcAtensor, calcBTerms/calcBtensor, calcCTerms/calcCtensor
+├── vacuum.py            calculateMVstruct, paneitz4, dilatationCurrent, currentK
+├── stress_tensors.py    calcATerms/calcAtensor, calcBTerms/calcBtensor, calcCTerms/calcCtensor,
+│                        calcDTerms/calcDtensor
 ├── progress.py          DiscreteProgressBar
 ├── _naming.py           internal: named()
 └── exact_solutions/

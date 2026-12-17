@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Joachim Pomper
 # SPDX-License-Identifier: MIT
-"""Derivatives of the auxiliary (conformalon) scalar fields, the Paneitz operator
-and the dilatation current."""
+"""Derivatives of the auxiliary scalar fields, the Paneitz operator,
+the dilatation current and the current K."""
 
 from sage.all import Integer
 
@@ -12,7 +12,7 @@ from .progress import DiscreteProgressBar
 def calculateMVstruct(geom, scalar_field, verbose=True):
     r"""
     Precompute all covariant derivatives of an auxiliary scalar field (`\varphi` or
-    `\psi`) that the A-, B- and C-tensors and the Paneitz operator need.
+    `\psi`) that the A-, B-, C- and D-tensors and the Paneitz operator need.
 
     The name refers to Mottola-Vaulin (MV); the returned dictionary is called
     ``mv_phi`` or ``mv_psi`` throughout the package.
@@ -110,7 +110,8 @@ def paneitz4(geom, mv_f):
         - \tfrac{2}{3} R\,\Box f + \tfrac{1}{3}(\nabla^\mu R)\nabla_\mu f .
 
     The auxiliary fields obey `\Delta^4\varphi = \tfrac{1}{2}(E - \tfrac{2}{3}\Box R)` and
-    `\Delta^4\psi = \tfrac{1}{2}C^2` (without additional matter terms).
+    `\Delta^4\psi = \tfrac{1}{2}C^2` (without additional matter terms and without the
+    D-tensor, see :func:`~rmmvgrav.stress_tensors.calcDtensor`).
 
     INPUT:
 
@@ -240,3 +241,64 @@ def dilatationCurrent(geom, mv_phi):
     j_dil = named(j_dil, r"J^\mathrm{Dil.}["+phi_str+"]")
 
     return j_dil
+
+
+def currentK(geom, mv_phi):
+    r"""
+    Compute the current `K_\mu[\varphi]`, whose divergence gives the trace of the
+    D-tensor, `D^\mu_{\;\mu} = -\nabla^\mu K_\mu`:
+
+    .. MATH::
+
+        K_\mu = \tfrac{2}{3}R\,\nabla_\mu\varphi + 2\nabla_\mu\Box\varphi
+        - \nabla_\mu(\nabla\varphi)^2 + 2\,\Box\varphi\,\nabla_\mu\varphi
+        - (\nabla\varphi)^2\,\nabla_\mu\varphi .
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`calculateMVstruct`
+
+    OUTPUT:
+
+    The 1-form `K_\mu` (index down).
+
+    EXAMPLES:
+
+    Check `D^\mu_{\;\mu} = -\nabla^\mu K_\mu` on a spatially flat FLRW metric,
+    where `R \neq 0`::
+
+        sage: from rmmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        ....:                          calcDtensor, currentK)
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,x,y,z> = M.chart()
+        sage: a = function('a')(t)
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1], g[2,2], g[3,3] = -1, a^2, a^2, a^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(t), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: K = currentK(geom, mv_phi)
+        sage: K.tensor_type()
+        (0, 1)
+        sage: D = calcDtensor(geom, mv_phi, verbose=False)
+        sage: D.up(g, 0).trace() == -geom['nabla'](K.up(g)).trace()
+        True
+    """
+
+    dphi = mv_phi["df"]             #\nabla_a \phi
+    boxphi = mv_phi["boxf"]         #\square \phi
+    phi_str = mv_phi["f"]._latex_name
+    grad2 = dphi.up(geom["g"])["^k"]*dphi["_k"]     #(\nabla\phi)^2
+
+    k1 = Integer(2)/3*geom["R"]*dphi
+    k2 = 2*mv_phi["dboxf"]
+    k3 = -geom["nabla"](grad2)
+    k4 = 2*boxphi*dphi
+    k5 = -grad2*dphi
+
+    k = k1 + k2 + k3 + k4 + k5
+    k = named(k, r"K["+phi_str+"]")
+
+    return k

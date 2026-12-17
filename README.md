@@ -1,12 +1,13 @@
-# RMMVgrav
+# RMMVGrav
 
 SageMath tools for semi-classical gravity with the Riegert–Mazur–Mottola–Vaulin
 effective action of the conformal anomaly: curvature invariants, the Paneitz operator, and the
-A-, B- and C-tensors of the anomaly-induced stress-energy tensor, plus analytic
+A-, B-, C- and D-tensors of the anomaly-induced stress-energy tensor, plus analytic
 solutions on Schwarzschild and conformally flat backgrounds.
 
 Main reference: E. Mottola, R. Vaulin, *Macroscopic effects of the quantum trace anomaly*,
-Phys. Rev. D 74, 064004 (2006).
+Phys. Rev. D 74, 064004 (2006). The D-tensor is from E. Mottola, *The Wess-Zumino Action of the
+Conformal Anomaly*, [arXiv:2610.36735](https://arxiv.org/abs/2610.36735) (2026).
 
 **Documentation:** <https://joachim-pomper.github.io/RMMVGrav/>, covering the physics background,
 a tutorial, implementation details, the API reference and the notebooks. Sources are in [`docs/`](docs);
@@ -49,5 +50,5 @@ sage -t --force-lib src/rmmvgrav/   # docstring examples
 
 Copyright (c) 2026 Joachim Pomper
 
-RMMVgrav is released under the [MIT License](LICENSE). The license covers the whole
+RMMVGrav is released under the [MIT License](LICENSE). The license covers the whole
 repository: the package, the tests, the documentation and the notebooks.

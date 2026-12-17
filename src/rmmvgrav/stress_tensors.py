@@ -1,8 +1,9 @@
 # Copyright (C) 2026 Joachim Pomper
 # SPDX-License-Identifier: MIT
-"""The A-, B- and C-tensors entering the Mottola-Vaulin vacuum stress-energy tensor.
+"""The A-, B-, C- and D-tensors entering the anomaly-induced stress-energy tensor.
 
-Reference: E. Mottola, R. Vaulin, Phys. Rev. D 74, 064004 (2006).
+References: E. Mottola, R. Vaulin, Phys. Rev. D 74, 064004 (2006) for the A-, B- and
+C-tensors; E. Mottola, arXiv:2610.36735 (2026) for the D-tensor.
 """
 
 from sage.all import Integer
@@ -850,7 +851,355 @@ def calcCtensor(geom, mv_phi, verbose=True):
     return c_tensor
 
 
+def calcDTerms(geom, mv_phi, indices = list(range(1,19)), nameplates = "full", verbose=True):
+    r"""
+    Compute the individual terms `D^{(i)}_{\mu\nu}[g;\varphi]`, `i = 1,\dots,18`,
+    of the D-tensor (Mottola, arXiv:2610.36735, eq. (99)).
 
+    Terms 1-5 are linear in `\varphi`, terms 6-13 quadratic, terms 14-16 cubic and
+    terms 17-18 quartic. Term 17 differs from the printed eq. (99), which appears to
+    contain a typo there; see the "How the code works" page of the documentation.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
+
+    - ``indices`` -- list of integers (default: all terms); compute only these terms
+    - ``nameplates`` -- string (default: ``"full"``); with ``"full"`` the LaTeX name
+      of each term is its explicit formula, otherwise a short label such as
+      `D^{(3)}[g, \varphi]`
+    - ``verbose`` -- boolean (default: ``True``); print a progress bar
+
+    OUTPUT:
+
+    A dictionary ``{"D1": ..., "D18": ...}`` (only the requested keys) of rank-2
+    covariant tensor fields.
+
+    EXAMPLES::
+
+        sage: from rmmvgrav import calculateGeometricStruct, calculateMVstruct, calcDTerms
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: terms = calcDTerms(geom, mv_phi, indices=[10, 14], verbose=False)
+        sage: sorted(terms)
+        ['D10', 'D14']
+        sage: latex(terms['D10'])
+        -\frac{1}{2}g_{\mu\nu}(\square \varphi)^2
+    """
+    #set up progress bar
+    prog_bar = DiscreteProgressBar(len(indices)+1, "Calculating terms :", enabled=verbose)
+
+    # extract quantities from geometry
+    g = geom["g"]
+    nabla = geom["nabla"]         #\nabla_a
+    ricc = geom["Ric"]            #R^{ab}
+    rics = geom["R"]              #R
+    drics = nabla(rics)           #\nabla_a R
+    g_str = g._latex_name
+
+    # extract quantities from mv vacuum structs
+    dphi = mv_phi["df"]             # \nabla_a \varphi
+    boxphi = mv_phi["boxf"]         # \square \varphi
+    dboxphi = mv_phi["dboxf"]       # \nabla_a \square \varphi
+    ddboxphi = mv_phi["ddboxf"]     # \nabla_b \nabla_a \square \varphi
+    boxboxphi = mv_phi["boxboxf"]   # \square^2 \varphi
+    phi_str = mv_phi["f"]._latex_name
+
+    # derived quantities
+    grad2 = dphi.up(g)["^k"]*dphi["_k"]       # (\nabla\varphi)^2
+    dgrad2 = nabla(grad2)                     # \nabla_a (\nabla\varphi)^2
+    ddgrad2 = nabla(dgrad2)                   # \nabla_b \nabla_a (\nabla\varphi)^2
+    boxgrad2 = ddgrad2.up(g,0)["^k_k"]        # \square (\nabla\varphi)^2
+
+    prog_bar.progress() # progress, because all precalculations are completed.
+
+    # initiate dictionary
+    dterms = {}
+    arg_str = "["+g_str+", "+phi_str+"]"
+
+    #define internal function to set name in order to avoid code repetition
+    def setNameInternal(term, id, name):
+        if nameplates == "full":
+            disp_str = r"D%s:"%(id)
+        else:
+            name = r"D^{(%s)}"%(id)+arg_str
+
+        term.set_name(latex_name=name)
+        prog_bar.progress()
+
+    #D1 term
+    if 1 in indices:
+        term = Integer(2)/3*ddboxphi
+
+        #set_name
+        name = r"\frac{2}{3}\nabla_\mu\nabla_\nu\square "+phi_str
+        setNameInternal(term, 1, name)
+
+        dterms["D1"] = term
+
+    #D2 term
+    if 2 in indices:
+        term = -Integer(2)/3*g*boxboxphi
+
+        #set_name
+        name = r"-\frac{2}{3}g_{\mu\nu}\square^2 "+phi_str
+        setNameInternal(term, 2, name)
+
+        dterms["D2"] = term
+
+    #D3 term
+    if 3 in indices:
+        term = -Integer(2)/3*ricc.down(g)*boxphi
+
+        #set_name
+        name = r"-\frac{2}{3}R_{\mu\nu}\square "+phi_str
+        setNameInternal(term, 3, name)
+
+        dterms["D3"] = term
+
+    #D4 term
+    if 4 in indices:
+        term = Integer(2)/3*(drics*dphi).symmetrize()
+
+        #set_name
+        name = r"\frac{2}{3}\left(\nabla_{(\mu}R\right)\left(\nabla_{\nu)}"+phi_str+r"\right)"
+        setNameInternal(term, 4, name)
+
+        dterms["D4"] = term
+
+    #D5 term
+    if 5 in indices:
+        term = -Integer(1)/3*g*(drics.up(g)["^k"]*dphi["_k"])
+
+        #set_name
+        name = r"-\frac{1}{3}g_{\mu\nu}\left(\nabla^\rho R\right)\nabla_\rho "+phi_str
+        setNameInternal(term, 5, name)
+
+        dterms["D5"] = term
+
+    #D6 term
+    if 6 in indices:
+        term = 2*(dboxphi*dphi).symmetrize()
+
+        #set_name
+        name = r"2\left(\nabla_{(\mu}\square "+phi_str+r"\right)\left(\nabla_{\nu)}"+phi_str+r"\right)"
+        setNameInternal(term, 6, name)
+
+        dterms["D6"] = term
+
+    #D7 term
+    if 7 in indices:
+        term = -Integer(1)/3*ddgrad2
+
+        #set_name
+        name = r"-\frac{1}{3}\nabla_\mu\nabla_\nu(\nabla "+phi_str+r")^2"
+        setNameInternal(term, 7, name)
+
+        dterms["D7"] = term
+
+    #D8 term
+    if 8 in indices:
+        term = Integer(1)/3*ricc.down(g)*grad2
+
+        #set_name
+        name = r"\frac{1}{3}R_{\mu\nu}(\nabla "+phi_str+r")^2"
+        setNameInternal(term, 8, name)
+
+        dterms["D8"] = term
+
+    #D9 term
+    if 9 in indices:
+        term = Integer(1)/3*rics*(dphi*dphi)
+
+        #set_name
+        name = r"\frac{1}{3}R\,\nabla_\mu "+phi_str+r"\nabla_\nu "+phi_str
+        setNameInternal(term, 9, name)
+
+        dterms["D9"] = term
+
+    #D10 term
+    if 10 in indices:
+        term = -Integer(1)/2*g*boxphi**2
+
+        #set_name
+        name = r"-\frac{1}{2}g_{\mu\nu}(\square "+phi_str+r")^2"
+        setNameInternal(term, 10, name)
+
+        dterms["D10"] = term
+
+    #D11 term
+    if 11 in indices:
+        term = -g*(dboxphi.up(g)["^k"]*dphi["_k"])
+
+        #set_name
+        name = r"-g_{\mu\nu}\left(\nabla^\rho\square "+phi_str+r"\right)\nabla_\rho "+phi_str
+        setNameInternal(term, 11, name)
+
+        dterms["D11"] = term
+
+    #D12 term
+    if 12 in indices:
+        term = Integer(1)/3*g*boxgrad2
+
+        #set_name
+        name = r"\frac{1}{3}g_{\mu\nu}\square(\nabla "+phi_str+r")^2"
+        setNameInternal(term, 12, name)
+
+        dterms["D12"] = term
+
+    #D13 term
+    if 13 in indices:
+        term = -Integer(1)/6*g*rics*grad2
+
+        #set_name
+        name = r"-\frac{1}{6}g_{\mu\nu}R(\nabla "+phi_str+r")^2"
+        setNameInternal(term, 13, name)
+
+        dterms["D13"] = term
+
+    #D14 term
+    if 14 in indices:
+        term = boxphi*(dphi*dphi)
+
+        #set_name
+        name = r"\square "+phi_str+r"\,\nabla_\mu "+phi_str+r"\nabla_\nu "+phi_str
+        setNameInternal(term, 14, name)
+
+        dterms["D14"] = term
+
+    #D15 term
+    if 15 in indices:
+        term = -(dgrad2*dphi).symmetrize()
+
+        #set_name
+        name = r"-\left(\nabla_{(\mu}(\nabla "+phi_str+r")^2\right)\nabla_{\nu)}"+phi_str
+        setNameInternal(term, 15, name)
+
+        dterms["D15"] = term
+
+    #D16 term
+    if 16 in indices:
+        term = Integer(1)/2*g*(dgrad2.up(g)["^k"]*dphi["_k"])
+
+        #set_name
+        name = r"\frac{1}{2}g_{\mu\nu}\left(\nabla^\rho(\nabla "+phi_str+r")^2\right)\nabla_\rho "+phi_str
+        setNameInternal(term, 16, name)
+
+        dterms["D16"] = term
+
+    #D17 term
+    if 17 in indices:
+        term = -Integer(1)/2*grad2*(dphi*dphi)
+
+        #set_name
+        name = r"-\frac{1}{2}(\nabla "+phi_str+r")^2\nabla_\mu "+phi_str+r"\nabla_\nu "+phi_str
+        setNameInternal(term, 17, name)
+
+        dterms["D17"] = term
+
+    #D18 term
+    if 18 in indices:
+        term = Integer(1)/8*g*grad2**2
+
+        #set_name
+        name = r"\frac{1}{8}g_{\mu\nu}\left((\nabla "+phi_str+r")^2\right)^2"
+        setNameInternal(term, 18, name)
+
+        dterms["D18"] = term
+
+    return dterms
+
+def calcDtensor(geom, mv_phi, verbose=True):
+    r"""
+    Compute the tensor `D_{\mu\nu}[g;\varphi] = \sum_{i=1}^{18} D^{(i)}_{\mu\nu}`.
+
+    It is the metric variation
+
+    .. MATH::
+
+        D_{\mu\nu} = -\frac{2}{\sqrt{-g}}\frac{\delta S_D}{\delta g^{\mu\nu}}, \qquad
+        S_D = \frac{1}{2}\int d^4x\,\sqrt{-g}\,\Big\{\tfrac{2}{3}R\,\Box\varphi
+        + (\Box\varphi)^2 - \tfrac{1}{3}R\,(\nabla\varphi)^2
+        - \Box\varphi\,(\nabla\varphi)^2 + \tfrac{1}{4}\big[(\nabla\varphi)^2\big]^2\Big\},
+
+    of the part of the Wess-Zumino action that an independent `c\,\Box R` term in the
+    trace anomaly adds (Mottola, arXiv:2610.36735, eqs. (86) and (99)). It enters the
+    anomaly-induced stress-energy tensor of the one-field theory as
+    `\left(b' + \tfrac{3}{2}c\right)D_{\mu\nu}[g;\varphi]`.
+
+    Unlike `A` and `C` it is not traceless. With
+
+    .. MATH::
+
+        K_\mu = \tfrac{2}{3}R\,\nabla_\mu\varphi + 2\nabla_\mu\Box\varphi
+        - \nabla_\mu(\nabla\varphi)^2 + 2\,\Box\varphi\,\nabla_\mu\varphi
+        - (\nabla\varphi)^2\,\nabla_\mu\varphi ,
+
+    (see :func:`~rmmvgrav.vacuum.currentK`), it satisfies `D^\mu_{\;\mu} = -\nabla^\mu K_\mu` and
+    `\nabla^\mu D_{\mu\nu} = \left(\tfrac{1}{3}\Box R - \tfrac{1}{2}D^\lambda_{\;\lambda}\right)\nabla_\nu\varphi`.
+
+    INPUT:
+
+    - ``geom`` -- dictionary returned by
+      :func:`~rmmvgrav.geometry.calculateGeometricStruct`
+    - ``mv_phi`` -- dictionary returned by :func:`~rmmvgrav.vacuum.calculateMVstruct`
+    - ``verbose`` -- boolean (default: ``True``); print progress bars
+
+    OUTPUT:
+
+    The rank-2 covariant tensor field `D_{\mu\nu}`, with the individual terms in
+    ``.parts``.
+
+    EXAMPLES:
+
+    Check `D^\mu_{\;\mu} = -\nabla^\mu K_\mu` for a static field on Schwarzschild,
+    where `R = 0`::
+
+        sage: from rmmvgrav import (calculateGeometricStruct, calculateMVstruct,
+        ....:                          calcDtensor, currentK)
+        sage: M = Manifold(4, 'M', structure='Lorentzian')
+        sage: X.<t,r,th,ph> = M.chart(r't r:(0,+oo) th:(0,pi):\theta ph:(0,2*pi):\phi')
+        sage: m = var('m')
+        sage: g = M.metric('g')
+        sage: g[0,0], g[1,1] = -(1 - 2*m/r), 1/(1 - 2*m/r)
+        sage: g[2,2], g[3,3] = r^2, (r*sin(th))^2
+        sage: geom = calculateGeometricStruct(g, verbose=False)
+        sage: phi = M.scalar_field(function('u')(r), name='phi', latex_name=r'\varphi')
+        sage: mv_phi = calculateMVstruct(geom, phi, verbose=False)
+        sage: D = calcDtensor(geom, mv_phi, verbose=False)
+        sage: len(D.parts)
+        18
+        sage: K = currentK(geom, mv_phi)
+        sage: D.up(g, 0).trace() == -geom['nabla'](K.up(g)).trace()
+        True
+    """
+
+    d_terms = calcDTerms(geom, mv_phi, indices = list(range(1,19)), verbose=verbose)
+    d_keys = list(d_terms.keys())
+    d_tensor = d_terms[d_keys.pop()]
+
+    prog_bar = DiscreteProgressBar(len(d_keys), "Summing terms :", enabled=verbose)
+    for key in d_keys:
+        d_tensor = d_tensor + d_terms[key]
+        prog_bar.progress()
+
+    #set name
+    g_str = geom["g"]._latex_name
+    phi_str = mv_phi["f"]._latex_name
+    d_tensor.set_name(latex_name=r"D["+g_str+"; "+phi_str+"]")
+
+    d_tensor.parts = d_terms
+
+    return d_tensor
 
 
 

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use RMMVgrav in your research, please cite it as below."
-title: "RMMVgrav: SageMath tools for the effective action of the conformal anomaly"
+message: "If you use RMMVGrav in your research, please cite it as below."
+title: "RMMVGrav: SageMath tools for the effective action of the conformal anomaly"
 type: software
 authors:
   - family-names: Pomper
@@ -11,7 +11,7 @@ license: MIT
 repository-code: "https://github.com/Joachim-Pomper/RMMVGrav"
 url: "https://joachim-pomper.github.io/RMMVGrav/"
 abstract: >-
-  RMMVgrav is a SageMath package for symbolic calculations in the
+  RMMVGrav is a SageMath package for symbolic calculations in the
   semi-classical effective theory of gravity of Riegert, Mazur, Mottola and
   Vaulin, in which the quantum trace anomaly is described by local auxiliary
   scalar fields. Given a metric and the auxiliary fields, it computes the

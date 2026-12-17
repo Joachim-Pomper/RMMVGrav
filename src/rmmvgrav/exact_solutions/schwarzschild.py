@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Joachim Pomper
 # SPDX-License-Identifier: MIT
 r"""
-Analytic static solutions of the conformalon equation on Schwarzschild.
+Analytic static solutions of the scalar field equation on Schwarzschild.
 
 On the Schwarzschild exterior `r > r_s` (with `r_s = 2GM`) we have `E = C^2 = 12 r_s^2/r^6`
 and `\Box R = 0`, so for a static field `\varphi(r)` both auxiliary-field equations

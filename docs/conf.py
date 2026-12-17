@@ -1,4 +1,4 @@
-"""Sphinx configuration for the RMMVgrav documentation.
+"""Sphinx configuration for the RMMVGrav documentation.
 
 Build locally with::
 
@@ -18,7 +18,7 @@ ROOT = DOCS.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 # -- Project information -------------------------------------------------------
-project = "RMMVgrav"
+project = "RMMVGrav"
 author = "Joachim Pomper"
 copyright = "2026, Joachim Pomper"
 release = re.search(
@@ -57,7 +57,7 @@ autodoc_default_options = {"members": True}
 
 # -- HTML output ---------------------------------------------------------------
 html_theme = "furo"
-html_title = f"RMMVgrav {release}"
+html_title = f"RMMVGrav {release}"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 
